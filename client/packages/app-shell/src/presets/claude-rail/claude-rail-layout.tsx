@@ -151,8 +151,10 @@ function RailTopbar({
 
       {/* 顶层模块 Tabs（prototype topbar__tabs，role=tablist 供辅助技术） */}
       <div className="topbar__tabs mobile-hide" role="tablist">
-        {visibleModules.map((mod) => {
+        {visibleModules.map((mod, idx) => {
           const active = mod.id === activeModuleId;
+          // rail 的图标库较小，用 idx 交替 building/grid
+          const IconTab = idx % 2 === 0 ? IconBuilding : IconGrid;
           return (
             <button
               key={mod.id}
@@ -162,7 +164,7 @@ function RailTopbar({
               className={`topbar__tab${active ? ' topbar__tab--active' : ''}`}
               onClick={() => onModuleChange(mod.id)}
             >
-              <IconBuilding
+              <IconTab
                 size={13}
                 style={{ marginRight: 4, verticalAlign: -2 }}
                 aria-hidden="true"
@@ -279,6 +281,20 @@ function RailUserBadge({
           }}
           onMouseLeave={() => setOpen(false)}
         >
+          <a
+            role="menuitem"
+            href="/profile"
+            onClick={() => setOpen(false)}
+            style={{
+              display: 'block',
+              padding: '6px 12px',
+              fontSize: 13,
+              color: 'var(--fg)',
+              textDecoration: 'none',
+            }}
+          >
+            {t('sidebar.profile', { defaultValue: '个人资料' })}
+          </a>
           <button
             type="button"
             role="menuitem"

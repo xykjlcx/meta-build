@@ -30,7 +30,7 @@ import type { MenuNode } from '../../menu';
 import { isDisplayNode } from '../../menu/menu-utils';
 import { ClaudeTweaksButton } from '../../components/claude-tweaks-button';
 import { SystemSwitcherPopover } from '../../components/system-switcher-popover';
-import { ClaudeIcon } from './claude-icons';
+import { ClaudeIcon, mapMenuIconName } from './claude-icons';
 
 export interface ClaudeClassicTopbarProps {
   menuTree: MenuNode[];
@@ -57,6 +57,13 @@ export function ClaudeClassicTopbar({
 
   // 仅展示 isDisplayNode 的顶层模块；prototype 是 2 个硬编码 tab，这里按 menuTree 渲染
   const inlineModules = menuTree.filter(isDisplayNode);
+
+  // tab icon：优先用 menu.icon 映射，否则按 idx 派生（避免 3 个 tab 都用同一个 icon）
+  const TAB_ICON_FALLBACK = ['building', 'grid', 'board', 'command', 'org'] as const;
+  const getTabIcon = (m: (typeof inlineModules)[number], idx: number) => {
+    if (m.icon) return mapMenuIconName(m.icon);
+    return TAB_ICON_FALLBACK[idx % TAB_ICON_FALLBACK.length] ?? 'building';
+  };
 
   const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -98,7 +105,7 @@ export function ClaudeClassicTopbar({
               className={'topbar__tab' + (active ? ' topbar__tab--active' : '')}
             >
               <ClaudeIcon
-                name="building"
+                name={getTabIcon(m, idx)}
                 size={13}
                 style={{ marginRight: 4, verticalAlign: -2 }}
               />
@@ -176,6 +183,12 @@ export function ClaudeClassicTopbar({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-44">
+            <DropdownMenuItem asChild>
+              <a href="/profile" style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
+                <ClaudeIcon name="users" size={14} style={{ marginRight: 8 }} />
+                {t('sidebar.profile', { defaultValue: '个人资料' })}
+              </a>
+            </DropdownMenuItem>
             <DropdownMenuItem>
               <ClaudeIcon name="settings" size={14} style={{ marginRight: 8 }} />
               {t('sidebar.settings')}

@@ -53,6 +53,21 @@ export function ClaudeInsetTopbar({
   const modules = menuTree.filter(isDisplayNode);
   const brandLabel = t('mix.title', { defaultValue: 'meta-build' });
 
+  // tab icon：按 menu.icon 映射（常见后端候选集），否则按 idx 派生（避免所有 tab 一样）
+  const resolveTabIcon = (icon: string | null, idx: number): string => {
+    if (icon) {
+      if (icon === 'users') return 'users';
+      if (icon === 'bell') return 'bell';
+      if (icon === 'link') return 'link';
+      if (icon === 'folder') return 'tree';
+      if (icon === 'file-text') return 'msg';
+      if (icon === 'layout-grid') return 'grid';
+      if (icon === 'settings') return 'settings';
+    }
+    const fallback = ['building', 'grid', 'board', 'command', 'org'];
+    return fallback[idx % fallback.length] ?? 'building';
+  };
+
   return (
     <header className="topbar">
       {/* 移动端 menu 按钮 */}
@@ -75,8 +90,9 @@ export function ClaudeInsetTopbar({
 
       {/* Header tabs — 顶层模块切换（tablist 语义保留给测试） */}
       <div className="topbar__tabs mobile-hide" role="tablist" aria-label={brandLabel}>
-        {modules.map((mod) => {
+        {modules.map((mod, idx) => {
           const active = mod.id === activeModuleId;
+          const tabIcon = resolveTabIcon(mod.icon, idx);
           return (
             <button
               key={mod.id}
@@ -87,7 +103,7 @@ export function ClaudeInsetTopbar({
               onClick={() => onModuleChange(mod.id)}
             >
               <ClaudeIcon
-                name="building"
+                name={tabIcon}
                 size={13}
                 style={{ marginRight: 4, verticalAlign: -2 }}
               />
@@ -217,6 +233,17 @@ function ClaudeInsetUserMenu({ currentUser, isLoggingOut, onLogout }: UserMenuPr
           }}
           onMouseLeave={() => setOpen(false)}
         >
+          <a
+            role="menuitem"
+            href="/profile"
+            className="sidebar__item"
+            onClick={() => setOpen(false)}
+            style={{ textDecoration: 'none' }}
+          >
+            <span className="sidebar__item-label">
+              {t('sidebar.profile', { defaultValue: '个人资料' })}
+            </span>
+          </a>
           <button
             type="button"
             role="menuitem"
