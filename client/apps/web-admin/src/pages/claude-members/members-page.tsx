@@ -2,11 +2,12 @@
 // 原则：className / inline style / JSX 结构全部保留 prototype 原样
 // 仅做必要的 window.React/ReactDOM 去依赖 + TS 类型 + i18n 简化（STRINGS.zh 硬编码）
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { ClaudeIcon } from '../../components/claude-icon';
-import { DATA, STRINGS } from '../../data/claude-demo-data';
+import { STRINGS } from '../../data/claude-demo-data';
+import { useMembersPageData } from './adapters';
 
 import { ConfirmDialog } from './confirm-dialog';
 import { DepartmentEditor, type DeptFormState } from './dept-editor';
@@ -52,13 +53,31 @@ export function ClaudeMembersPage() {
   const lang = 'zh' as const;
   const t = STRINGS.zh;
 
-  // ---- Local mutable store (seeded from DATA) ----
-  const [members, setMembers] = useState<Member[]>(() =>
-    DATA.MEMBERS.map((m) => ({ ...m }) as Member),
-  );
-  const [departments, setDepartments] = useState<Department[]>(() =>
-    DATA.DEPARTMENTS.map((d) => ({ ...d }) as Department),
-  );
+  // ---- 真实 API 数据（读）----
+  const { members: apiMembers, departments: apiDepartments } = useMembersPageData();
+
+  // ---- Local mutable store（在 API 数据基础上支持本地 CRUD 预览）----
+  // 注意：CRUD 写操作暂未对接后端（TODO: 接 usePostUser/usePutUserById/useDeleteUserById）
+  const [members, setMembers] = useState<Member[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+
+  // 用 ref 追踪是否已初始化，避免用户本地编辑被 API 刷新覆盖
+  const membersSeeded = useRef(false);
+  const deptsSeeded = useRef(false);
+
+  useEffect(() => {
+    if (!membersSeeded.current && apiMembers.length > 0) {
+      setMembers(apiMembers);
+      membersSeeded.current = true;
+    }
+  }, [apiMembers]);
+
+  useEffect(() => {
+    if (!deptsSeeded.current && apiDepartments.length > 0) {
+      setDepartments(apiDepartments);
+      deptsSeeded.current = true;
+    }
+  }, [apiDepartments]);
 
   const [tab, setTab] = useState<'members' | 'depts' | 'left'>('members');
   const [activeDept, setActiveDept] = useState<string>('root');
