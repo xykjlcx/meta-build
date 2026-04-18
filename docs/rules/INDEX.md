@@ -93,6 +93,11 @@ scope: [后端/前端/全栈/构建/部署/流程]
 | [计划必须 Review 后才能实施](plan-review-before-execution.md) | 计划, plan, 实施, execute, writing-plans, 并行, 串行 | 0414 M2+M4 计划审查均发现大量问题 |
 | [契约变更按固定顺序收尾](contract-change-closeout-order.md) | OpenAPI, orval, DTO 重命名, 契约变更, api-sdk | 0416 大规模 DTO 重命名收尾时，靠固定顺序拆解后端 / OpenAPI / 前端 / docs 漂移 |
 
+### 前端
+| 规则 | triggers | 来源 |
+|------|----------|------|
+| [L3 是沉淀出来的，不是设计出来的](l3-sedimentation-principle.md) | 新增组件, 考虑 L3 下沉, ui-patterns 扩展, Dashboard 图表组件 | 0418 Claude Design 对齐（Q11）Dashboard 图表组件是否下沉 L3 的决策 |
+
 ---
 
 ## 已归档（archive/）
