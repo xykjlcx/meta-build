@@ -2,10 +2,14 @@
 // 原则：className / inline style 全部保留 prototype 原样，只做必要的 TS 类型和 window.* 去依赖改动
 
 import { useNavigate } from '@tanstack/react-router';
+import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
 
+import { useGetDept, useGetUser } from '@mb/api-sdk';
+import type { DeptVo } from '@mb/api-sdk';
+
 import { ClaudeIcon, type ClaudeIconName } from '../components/claude-icon';
-import { DATA, STRINGS } from '../data/claude-demo-data';
+import { STRINGS } from '../data/claude-demo-data';
 
 // ---------------- MiniSparkline ----------------
 interface MiniSparklineProps {
@@ -196,8 +200,37 @@ interface QuickAction {
   tone: QuickActionTone;
 }
 
+/** 递归压平 DeptVo 树为数组 */
+function flattenDeptTree(tree: DeptVo[]): DeptVo[] {
+  const result: DeptVo[] = [];
+  const walk = (nodes: DeptVo[]) => {
+    for (const node of nodes) {
+      result.push(node);
+      if (node.children.length) walk(node.children);
+    }
+  };
+  walk(tree);
+  return result;
+}
+
 export function ClaudeDashboardPage() {
   const navigate = useNavigate();
+
+  // 真实 API：部门树 + 用户总数
+  const { data: deptTree } = useGetDept();
+  const { data: userPage } = useGetUser({ page: 1, size: 1 });
+
+  const flatDepts = useMemo(() => flattenDeptTree(deptTree ?? []), [deptTree]);
+
+  // 用于 BarChart 的部门列表：找根节点的直属子部门
+  // count 字段 API 无直接提供，用 sortOrder 占位保证 bar 有可见宽度
+  const deptChartData = useMemo((): BarChartItem[] => {
+    const root = flatDepts.find((d) => d.parentId === null);
+    if (!root) return [];
+    return flatDepts
+      .filter((d) => d.parentId === root.id)
+      .map((d) => ({ name_zh: d.name, name_en: d.name, v: d.sortOrder || 1 }));
+  }, [flatDepts]);
 
   const onNavigate = (page: string) => {
     // members 路由已合并到 /system/members（原 users + depts 合一）
@@ -209,11 +242,14 @@ export function ClaudeDashboardPage() {
     console.info('[claude-dashboard] onNavigate', page);
   };
 
+  // 用 API 返回的 totalElements 展示总成员数，fallback 到加载中占位
+  const totalMembers = userPage?.totalElements ?? null;
+
   const stats: StatCardProps[] = [
     {
       label: t.total_members,
       icon: 'users',
-      value: '128',
+      value: totalMembers !== null ? String(totalMembers) : '…',
       delta: '+12',
       up: true,
       sub: t.vs_last_week,
@@ -252,11 +288,7 @@ export function ClaudeDashboardPage() {
     },
   ];
 
-  const depts: BarChartItem[] = DATA.DEPARTMENTS.filter((d) => d.depth === 1).map((d) => ({
-    name_zh: d.name_zh,
-    name_en: d.name_en,
-    v: d.count,
-  }));
+  const depts = deptChartData;
 
   const growthPoints = [52, 58, 65, 72, 78, 88, 95, 104, 112, 120, 125, 128];
   const growthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
