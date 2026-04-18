@@ -173,8 +173,13 @@ mb-common → mb-schema → mb-infra → mb-platform → mb-business → mb-admi
 | [0018](docs/adr/0018-废弃compact主题改为style加customizer维度组合.md) | **废弃 Compact 主题，改为 Style + Customizer 维度组合** | 已采纳 |
 | [0019](docs/adr/0019-正交三层契约与mix-rename和primitive-blue修正.md) | **正交三层 token 契约（Layout × Style × Component）+ mix rename + primitive blue 修正** | 已采纳 |
 | [0020](docs/adr/0020-feishu-rename-to-lark-console-and-token-expansion.md) | **feishu → lark-console 重命名 + semantic token 扩展 54 → 70** | 已采纳 |
+| [0021](docs/adr/0021-虚拟线程加java25加通知分发取消同步聚合.md) | 虚拟线程 + Java 25 + Dispatcher fire-and-forget | **已撤销（见 meta-0023）** |
+| [0022](docs/adr/0022-权限一致性应用层清关联加jooq-listener源头捕获.md) | FK RESTRICT + Repository 清关联 + jOOQ listener 源头捕获 | **已撤销（见 meta-0023）** |
+| [meta-0023](docs/adr/meta-0023-over-engineering-case-study.md) | **撤销 ADR-0021 / 0022——过度工程化反面样本 + 决策四步协议"是不是"必须问**（启用新 ADR 命名规范 `<scope>-<nnnn>-<title>.md`） | 已采纳 |
 
 **新增 ADR 的时机**：任何翻转既有决策、引入新架构概念、或修订规划文档的行为，都应该先写 ADR 再改代码/specs。
+
+**新 ADR 命名规范**（从 meta-0023 起）：`<scope>-<nnnn>-<kebab-title>.md`，scope ∈ `{backend, frontend, meta}`。编号全局连续递增，开新 ADR 前先 `ls docs/adr/` 查最大编号 +1。详见 [docs/rules/adr-numbering-discipline.md](docs/rules/adr-numbering-discipline.md) 和 [docs/collab/concurrent-dev-protocol.md](docs/collab/concurrent-dev-protocol.md)。
 
 ---
 
@@ -245,10 +250,14 @@ AGENTS.md 不重复维护具体规则条目——`frontend/README.md` 是前端�
 | 要修改后端架构 | 先改 [backend/](docs/specs/backend/README.md) 下对应子文件 或写新 ADR，再改代码 |
 | 要翻转既有决策 | 写新 ADR，**不改规划文档原文**，后续文档以新 ADR 为准 |
 | 要加新 MUST/MUST NOT | 先在 backend/ 对应子文件加章节 + ArchUnit 规则，再补到 [backend/README.md 反向索引](docs/specs/backend/README.md#后端硬约束反向索引)；**AGENTS.md 不动**（已只索引 backend/README.md） |
+| **Infra 层改动（`mb-common` / `mb-schema` / `mb-infra/**` / `application*.yml` / `pom.xml` 根配置）** | **先写 ADR（或 mini-ADR 链接到 issue）再实施**。理由：底层改动"看似小修"会波及多层消费者（参考 meta-0023 Actuator 端口 / CompositeTaskDecorator 试错），ADR 的写作过程是"是不是必须做"的自检强制摩擦 |
 | 要改 AGENTS.md | **只改顶层导航和指针**，不要塞架构细节（详情放 specs） |
 | 发现文档-代码 drift | **立即修正**，不允许"等下次一起改"——nxboot 的反面教材 |
+| **收到根因未知的调查类请求** | **先调查 → 结构化汇报（现象 / 假设 / 证据 / 方案选项） → 等我确认方案 → 再执行**。不要边调查边修、不要给第一眼结论下就行动（meta-0023 会话 openapi 500 调查因此 3 次改口）|
 | 每完成一个 milestone | 回补 `[M1 时补]` / `[M4 时补]` 占位 + 更新本文档"当前阶段"表格 + 规则库健康度检查 |
 | 写项目日志 | 末尾必须包含"规则库复盘"区域（见下方模板） |
+| 承接交接文档（新会话继承上个会话的 TODO 清单） | 走 [`docs/handoff/meta-review-template.md`](docs/handoff/meta-review-template.md)：每条任务答 "是不是真问题" 4 问后分类 🔴立即做 / 🟡登记到 pre-prod / 🔵撤销。未经 meta-review 的清单不直接执行 |
+| 批次级任务结束（≥3 commit / infra 层 / 契约变更 / ADR 撤销） | 主动做二轮 review（不等我问），按 [`docs/rules/second-pass-review.md`](docs/rules/second-pass-review.md) 的 6 维度清单 |
 
 **项目日志"规则库复盘"模板**（每篇日志末尾必须包含）：
 

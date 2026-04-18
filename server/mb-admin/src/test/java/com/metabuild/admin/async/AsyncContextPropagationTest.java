@@ -73,6 +73,25 @@ class AsyncContextPropagationTest extends BaseIntegrationTest {
     }
 
     @Test
+    void async_must_not_leak_mdc_across_thread_pool_reuse() throws Exception {
+        // 连续两次异步任务，父线程分别设置不同 traceId，验证子线程复用时 MDC 不泄漏
+        // 仅测 MDC（Sa-Token 的 logout 会销毁 session 服务端状态，不适合在同一线程池测试窗口内模拟）
+
+        MDC.put("traceId", "trace-round-A");
+        CompletableFuture<AsyncResult> taskA = asyncService.captureMdcOnly();
+
+        MDC.clear();
+        MDC.put("traceId", "trace-round-B");
+        CompletableFuture<AsyncResult> taskB = asyncService.captureMdcOnly();
+
+        AsyncResult resultA = taskA.get(5, TimeUnit.SECONDS);
+        AsyncResult resultB = taskB.get(5, TimeUnit.SECONDS);
+
+        assertThat(resultA.traceId()).as("任务 1 子线程应读到派发时的 traceId A").isEqualTo("trace-round-A");
+        assertThat(resultB.traceId()).as("任务 2 子线程应读到派发时的 traceId B，不应泄漏 A").isEqualTo("trace-round-B");
+    }
+
+    @Test
     void async_without_parent_login_should_not_throw() throws Exception {
         // 父线程无任何上下文（无 request、无登录）
         CompletableFuture<AsyncResult> future = asyncService.captureContextSafely();
@@ -100,6 +119,13 @@ class AsyncContextPropagationTest extends BaseIntegrationTest {
             String traceId = MDC.get("traceId");
             return CompletableFuture.completedFuture(
                 new AsyncResult(Thread.currentThread().getName(), userId, traceId)
+            );
+        }
+
+        @Async
+        public CompletableFuture<AsyncResult> captureMdcOnly() {
+            return CompletableFuture.completedFuture(
+                new AsyncResult(Thread.currentThread().getName(), null, MDC.get("traceId"))
             );
         }
 
