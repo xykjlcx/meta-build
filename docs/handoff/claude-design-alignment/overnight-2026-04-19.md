@@ -47,7 +47,7 @@
 | 页 | commit | 源 prototype | 状态 |
 |----|--------|-------------|------|
 | Auth 登录/注册/忘密/改密 | `69bcb2e6` | `auth.jsx`（单文件 4 view） | 密码登录 OK，其他 toast 占位（后端未开放） |
-| Announcements 通知公告 | (announcements agent 最后 commit) | `announcements_list/editor/data.jsx` | 对接 notices 全套 CRUD |
+| Announcements 通知公告 | `d2d1cc1e` + `761ed6ae` | `announcements_list/editor/data.jsx` | 对接 notices 全套 CRUD |
 | Wechat 微信绑定 | `23f3b48d` | 无 prototype，用 Claude tokens 新做 | 公众号 / 小程序两张卡片 |
 | Profile 个人资料 | `29e41b07` | `profile.jsx` | 5 个 tab：个人信息/账号/偏好/会话/改密 |
 
@@ -80,10 +80,10 @@
 
 ## 遗留问题（明早可视优先级处理）
 
-### 🔴 Dark mode 只在 shell 生效
-- 现象：`.topbar` / sidebar 切成深色，但主体卡片仍 light
-- 根因：`tokens.css` 是 Claude prototype 的 light-only 色板；meta-build 的 StyleProvider 给 `<html>` 加 `data-theme-color-mode="dark"`，但 Claude tokens 没给 `[data-theme-color-mode="dark"]` 定义 override
-- 修法：在 `client/apps/web-admin/src/styles/claude-design/tokens.css` 补一段 `[data-theme-color-mode="dark"] { --bg: ...; --fg: ...; --surface: ...; ... }`。大概 30 个 token 要反色
+### ✅ Dark mode 已修复（commit `0d3702e5`）
+- Claude prototype 的 tokens.css 本来有 `[data-theme="midnight"]` 深色色板，但 meta-build StyleProvider 加的是 `data-theme-color-mode="dark"`，两套 attribute 对不上
+- 修法：在 `tokens.css` 加一段 `[data-theme-color-mode="dark"]`，复用 midnight 数值覆盖 30 个核心 token（bg/fg/border/brand/success/warning/danger/info/glass 等）
+- 任何 style（claude-warm / slate）叠加 dark mode 都能正常切换
 
 ### 🟡 `/roles/:id` 成员数、权限数显示 0
 - 列表只能从 `useGetRole` 拿 RoleVo 本身字段，menus/members count 需要逐个 fetch 或在后端聚合
@@ -138,6 +138,10 @@
 ## 当前 commit 历史（最近 15 条）
 
 ```
+0d3702e5 fix(claude-port): 桥接 meta-build StyleProvider 与 Claude dark tokens
+761ed6ae feat(claude-port): announcements detail + editor
+d2d1cc1e feat(claude-port): announcements list 1:1 翻译 + 对接
+0427d0fe docs(claude-port): 整夜推进 handoff（给洋哥明早看）
 29e41b07 fix(claude-port): menus adapter 加 useMemo 解死循环
 69bcb2e6 feat(claude-port): auth 登录/注册/忘密/改密页 1:1 翻译 + 对接
 23f3b48d feat(claude-port): wechat 绑定页用 Claude Design 风格重做
@@ -149,10 +153,6 @@
 c9b95e4c feat(claude-port): members 对接真实 API
 87619478 feat(claude-port): dashboard 对接真实 API
 d2750124 feat(claude-port): 三个 claude-* preset 共享融合调色板菜单
-39443a1b fix(claude-port): 恢复 Agent G 的 roles 工作
-9a67781d feat(claude-port): members 页翻译
-268c27c3 feat(claude-port): roles 页翻译
-26a9cc51 feat(claude-port): menus 页翻译
 ```
 
 ---
