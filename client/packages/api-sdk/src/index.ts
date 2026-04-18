@@ -54,6 +54,7 @@ export { triggerDownload } from './http-client';
 export { authApi } from './apis/auth-api';
 export { fileApi } from './apis/file-api';
 export { menuApi } from './apis/menu-api';
+export type { MenuUpdateCmd } from './apis/menu-api';
 export {
   noticeApi,
   noticeQueryKeys,

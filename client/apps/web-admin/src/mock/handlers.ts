@@ -1078,6 +1078,37 @@ export const handlers = [
     return HttpResponse.json(nextMenu, { status: 201 });
   }),
 
+  http.put('/api/v1/menus/:id', async ({ params, request }) => {
+    const menu = findMenu(Number(params.id));
+    if (!menu) {
+      return problemJson(404, 'Not Found', '菜单不存在');
+    }
+
+    const body = (await request.json()) as {
+      parentId?: number;
+      name?: string;
+      permissionCode?: string | null;
+      menuType?: string;
+      icon?: string | null;
+      sortOrder?: number;
+      visible?: boolean;
+    };
+
+    Object.assign(menu, {
+      name: body.name?.trim() ?? menu.name,
+      permissionCode:
+        body.permissionCode !== undefined
+          ? body.permissionCode?.trim() || null
+          : menu.permissionCode,
+      menuType: body.menuType?.trim() ?? menu.menuType,
+      icon: body.icon !== undefined ? body.icon?.trim() || null : menu.icon,
+      sortOrder: body.sortOrder ?? menu.sortOrder,
+      visible: body.visible ?? menu.visible,
+    });
+    sortTreeByOrder(menuStore);
+    return HttpResponse.json(menu);
+  }),
+
   http.delete('/api/v1/menus/:id', ({ params }) => {
     const menuId = Number(params.id);
     const menu = findMenu(menuId);

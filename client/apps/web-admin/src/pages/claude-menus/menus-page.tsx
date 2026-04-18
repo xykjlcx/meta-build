@@ -1,19 +1,20 @@
 // 1:1 翻译自 prototype menus.jsx 中的 MenusPage
 // className / inline style 全部保留 prototype 原样
+// 数据源：useMenusPageData (adapters.ts) → useGetMenu → MSW / 真实后端
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { ClaudeIcon } from '../../components/claude-icon';
 
 import {
-  INITIAL_MENU_TREE,
-  addChild,
-  collectIds,
-  findNodePath,
-  genId,
-  removeNode,
-  updateNode,
-} from './helpers';
+  buildUpdateCmd,
+  menuVoToNode,
+  useCreateMenu,
+  useMenusPageData,
+  useRemoveMenu,
+  useUpdateMenu,
+} from './adapters';
+import { addChild, collectIds, findNodePath, genId, removeNode, updateNode } from './helpers';
 import { MenuEditor } from './menu-editor';
 import { MenuRow } from './menu-row';
 import type { EditorMode, FlatMenuRow, MenuFormValue, MenuNode, MenuStatus } from './types';
@@ -23,10 +24,23 @@ type Lang = 'zh' | 'en';
 const lang: Lang = 'zh';
 
 export function ClaudeMenusPage() {
-  const [tree, setTree] = useState<MenuNode[]>(INITIAL_MENU_TREE);
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(['m-org', 'm-members', 'm-ext', 'm-workspace']),
-  );
+  // 服务端数据源
+  const { menuTree: serverTree, isLoading } = useMenusPageData();
+  const createMenu = useCreateMenu();
+  const updateMenu = useUpdateMenu();
+  const removeMenu = useRemoveMenu();
+
+  // 本地树状态——服务端数据加载后初始化，之后乐观更新
+  const [tree, setTree] = useState<MenuNode[]>([]);
+
+  // 当服务端数据就绪或刷新后，同步到本地
+  useEffect(() => {
+    if (serverTree.length > 0) {
+      setTree(serverTree);
+    }
+  }, [serverTree]);
+
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | MenuStatus>('all');
   const [editor, setEditor] = useState<EditorMode | null>(null);
@@ -51,8 +65,8 @@ export function ClaudeMenusPage() {
       .map((n): MenuNode | null => {
         const kids = n.children ? filterTree(n.children) : null;
         const self = matches(n);
-        if (self || (kids && kids.length)) {
-          const resolvedChildren = kids && kids.length ? kids : (n.children ?? undefined);
+        if (self || kids?.length) {
+          const resolvedChildren = kids?.length ? kids : (n.children ?? undefined);
           return { ...n, children: resolvedChildren };
         }
         return null;
@@ -64,15 +78,16 @@ export function ClaudeMenusPage() {
   // Stats
   const stats = useMemo(() => {
     const s = { total: 0, groups: 0, menus: 0, actions: 0, disabled: 0 };
-    const walk = (nodes: MenuNode[]) =>
-      nodes.forEach((n) => {
+    const walk = (nodes: MenuNode[]) => {
+      for (const n of nodes) {
         s.total++;
         if (n.type === 'group') s.groups++;
         else if (n.type === 'action') s.actions++;
         else s.menus++;
         if (n.status !== 'active') s.disabled++;
         if (n.children) walk(n.children);
-      });
+      }
+    };
     walk(tree);
     return s;
   }, [tree]);
@@ -80,10 +95,10 @@ export function ClaudeMenusPage() {
   // Flatten with depth for render
   const flatRows: FlatMenuRow[] = [];
   const walk = (nodes: MenuNode[], depth = 0) => {
-    nodes.forEach((n) => {
+    for (const n of nodes) {
       flatRows.push({ ...n, depth });
       if (n.children && expanded.has(n.id)) walk(n.children, depth + 1);
-    });
+    }
   };
   walk(viewTree);
 
@@ -93,36 +108,50 @@ export function ClaudeMenusPage() {
   const openAddChild = (parent: MenuNode) => setEditor({ mode: 'child', parent });
   const closeEditor = () => setEditor(null);
 
-  const handleSave = (data: MenuFormValue) => {
+  const handleSave = async (data: MenuFormValue) => {
     if (!editor) return;
+
     if (editor.mode === 'create') {
-      const node: MenuNode = { id: genId(), ...data, order: tree.length + 1 };
-      setTree([...tree, node]);
+      // 调 API 创建顶级菜单，服务端返回后 invalidate query，useEffect 重新同步
+      const created = await createMenu.create(data, null);
+      // 乐观更新：立即追加到本地树（映射成 MenuNode 格式）
+      setTree((prev) => [...prev, menuVoToNode(created)]);
     } else if (editor.mode === 'edit') {
-      setTree(updateNode(tree, editor.node.id, data));
+      const cmd = buildUpdateCmd(data);
+      const updated = await updateMenu.mutateAsync({ id: editor.node.id, cmd });
+      // 乐观更新：更新对应节点
+      setTree((prev) => updateNode(prev, editor.node.id, menuVoToNode(updated)));
     } else if (editor.mode === 'child') {
-      const siblings = editor.parent.children ?? [];
-      const node: MenuNode = { id: genId(), ...data, order: siblings.length + 1 };
-      setTree(addChild(tree, editor.parent.id, node));
-      setExpanded(new Set([...expanded, editor.parent.id]));
+      const created = await createMenu.create(data, editor.parent.id);
+      // 乐观更新：将新节点追加到父节点下
+      setTree((prev) => addChild(prev, editor.parent.id, menuVoToNode(created)));
+      setExpanded((prev) => new Set([...prev, editor.parent.id]));
     }
+
     setEditor(null);
   };
 
-  const handleDelete = (node: MenuNode) => {
+  const handleDelete = async (node: MenuNode) => {
     const msg =
       lang === 'zh'
         ? `确定删除「${node.name_zh}」${node.children ? '及其全部子项' : ''}?此操作不可撤销。`
         : `Delete "${node.name_en}"${node.children ? ' and all descendants' : ''}? This cannot be undone.`;
     if (!window.confirm(msg)) return;
-    setTree(removeNode(tree, node.id));
+    await removeMenu.remove(node.id);
+    // 乐观更新：本地立即移除
+    setTree((prev) => removeNode(prev, node.id));
   };
 
-  const handleToggleStatus = (node: MenuNode) => {
-    setTree(updateNode(tree, node.id, { status: node.status === 'active' ? 'disabled' : 'active' }));
+  const handleToggleStatus = async (node: MenuNode) => {
+    const newStatus = node.status === 'active' ? 'disabled' : 'active';
+    const cmd = buildUpdateCmd({ ...node, status: newStatus });
+    await updateMenu.mutateAsync({ id: node.id, cmd });
+    // 乐观更新：本地立即切换状态
+    setTree((prev) => updateNode(prev, node.id, { status: newStatus }));
   };
 
   const handleDuplicate = (node: MenuNode) => {
+    // 复制只做本地克隆（不调 API），与原 prototype 行为保持一致
     const clone: MenuNode = JSON.parse(JSON.stringify(node));
     const reid = (n: MenuNode) => {
       n.id = genId();
@@ -131,14 +160,13 @@ export function ClaudeMenusPage() {
       if (n.children) n.children.forEach(reid);
     };
     reid(clone);
-    // Add as sibling
     const path = findNodePath(tree, node.id);
     if (!path) return;
     if (path.length === 1) {
-      setTree([...tree, clone]);
+      setTree((prev) => [...prev, clone]);
     } else {
       const parent = path[path.length - 2];
-      if (parent) setTree(addChild(tree, parent.id, clone));
+      if (parent) setTree((prev) => addChild(prev, parent.id, clone));
     }
   };
 
@@ -178,7 +206,7 @@ export function ClaudeMenusPage() {
             <ClaudeIcon name="list" size={13} /> {lang === 'zh' ? '菜单项总数' : 'Total items'}
           </div>
           <div className="stat__value" style={{ fontSize: 24 }}>
-            {stats.total}
+            {isLoading ? '…' : stats.total}
           </div>
         </div>
         <div className="stat">
@@ -186,16 +214,20 @@ export function ClaudeMenusPage() {
             <ClaudeIcon name="org" size={13} /> {lang === 'zh' ? '分组' : 'Groups'}
           </div>
           <div className="stat__value" style={{ fontSize: 24 }}>
-            {stats.groups}
+            {isLoading ? '…' : stats.groups}
           </div>
         </div>
         <div className="stat">
           <div className="stat__label">
-            <ClaudeIcon name="board" size={13} /> {lang === 'zh' ? '菜单 / 按钮' : 'Menus / Actions'}
+            <ClaudeIcon name="board" size={13} />{' '}
+            {lang === 'zh' ? '菜单 / 按钮' : 'Menus / Actions'}
           </div>
           <div className="stat__value" style={{ fontSize: 24 }}>
-            {stats.menus}
-            <span style={{ fontSize: 16, color: 'var(--fg-subtle)', fontWeight: 400 }}> + {stats.actions}</span>
+            {isLoading ? '…' : stats.menus}
+            <span style={{ fontSize: 16, color: 'var(--fg-subtle)', fontWeight: 400 }}>
+              {' '}
+              + {isLoading ? '…' : stats.actions}
+            </span>
           </div>
         </div>
         <div className="stat">
@@ -206,7 +238,7 @@ export function ClaudeMenusPage() {
             className="stat__value"
             style={{ fontSize: 24, color: stats.disabled > 0 ? 'var(--warning)' : undefined }}
           >
-            {stats.disabled}
+            {isLoading ? '…' : stats.disabled}
           </div>
         </div>
       </div>
@@ -227,7 +259,9 @@ export function ClaudeMenusPage() {
             <input
               className="input input--with-icon"
               style={{ width: '100%' }}
-              placeholder={lang === 'zh' ? '搜索菜单名、路径、权限标识…' : 'Search name, path, permission key…'}
+              placeholder={
+                lang === 'zh' ? '搜索菜单名、路径、权限标识…' : 'Search name, path, permission key…'
+              }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -254,27 +288,43 @@ export function ClaudeMenusPage() {
                 <th>{lang === 'zh' ? '权限标识' : 'Permission key'}</th>
                 <th style={{ width: 72 }}>{lang === 'zh' ? '排序' : 'Order'}</th>
                 <th>{lang === 'zh' ? '状态' : 'Status'}</th>
-                <th style={{ textAlign: 'right', width: 160 }}>{lang === 'zh' ? '操作' : 'Actions'}</th>
+                <th style={{ textAlign: 'right', width: 160 }}>
+                  {lang === 'zh' ? '操作' : 'Actions'}
+                </th>
               </tr>
             </thead>
             <tbody>
-              {flatRows.map((row) => (
-                <MenuRow
-                  key={row.id}
-                  row={row}
-                  lang={lang}
-                  expanded={expanded}
-                  toggle={toggle}
-                  onEdit={openEdit}
-                  onAddChild={openAddChild}
-                  onDelete={handleDelete}
-                  onToggleStatus={handleToggleStatus}
-                  onDuplicate={handleDuplicate}
-                />
-              ))}
-              {flatRows.length === 0 && (
+              {isLoading && (
                 <tr>
-                  <td colSpan={7} style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}>
+                  <td
+                    colSpan={7}
+                    style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}
+                  >
+                    {lang === 'zh' ? '加载中…' : 'Loading…'}
+                  </td>
+                </tr>
+              )}
+              {!isLoading &&
+                flatRows.map((row) => (
+                  <MenuRow
+                    key={row.id}
+                    row={row}
+                    lang={lang}
+                    expanded={expanded}
+                    toggle={toggle}
+                    onEdit={openEdit}
+                    onAddChild={openAddChild}
+                    onDelete={handleDelete}
+                    onToggleStatus={handleToggleStatus}
+                    onDuplicate={handleDuplicate}
+                  />
+                ))}
+              {!isLoading && flatRows.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={7}
+                    style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}
+                  >
                     {lang === 'zh' ? '没有匹配的菜单项' : 'No menu items match'}
                   </td>
                 </tr>
@@ -293,12 +343,16 @@ export function ClaudeMenusPage() {
             justifyContent: 'space-between',
           }}
         >
-          <span>{lang === 'zh' ? `共 ${flatRows.length} 项` : `${flatRows.length} items shown`}</span>
+          <span>
+            {lang === 'zh' ? `共 ${flatRows.length} 项` : `${flatRows.length} items shown`}
+          </span>
           <span>{lang === 'zh' ? '支持拖拽排序' : 'Drag to reorder'}</span>
         </div>
       </div>
 
-      {editor && <MenuEditor editor={editor} lang={lang} onSave={handleSave} onClose={closeEditor} />}
+      {editor && (
+        <MenuEditor editor={editor} lang={lang} onSave={handleSave} onClose={closeEditor} />
+      )}
     </div>
   );
 }
