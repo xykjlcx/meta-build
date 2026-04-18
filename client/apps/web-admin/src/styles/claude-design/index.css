@@ -1,0 +1,9 @@
+/* Claude Design 全局样式聚合入口
+ * 5 个 css 直接来自 prototype（claude-design-test01），保留原样
+ * tokens.css 不聚合 —— meta-build L1 已有等价 token 系统（见 client/packages/ui-tokens/）
+ */
+@import "./app.css";
+@import "./members.css";
+@import "./announcements.css";
+@import "./auth.css";
+@import "./filters.css";
