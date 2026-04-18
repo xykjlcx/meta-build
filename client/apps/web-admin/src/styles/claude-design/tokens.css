@@ -155,6 +155,48 @@
   color-scheme: dark;
 }
 
+/* ----------------------------------------------------------------
+   Meta-Build 桥接：StyleProvider 给 <html> 加 `data-theme-color-mode="dark"`，
+   Claude tokens 本来期望 `[data-theme="midnight"]`，这里把两套 attribute 打通。
+   任何 style（claude-warm / slate）下，只要 colorMode=dark，就切到 midnight 色板。
+   ---------------------------------------------------------------- */
+[data-theme-color-mode="dark"] {
+  --bg: oklch(0.18 0.012 60);
+  --bg-elev: oklch(0.22 0.012 60);
+  --bg-sunken: oklch(0.15 0.01 60);
+  --surface: oklch(0.24 0.012 60);
+  --surface-alt: oklch(0.26 0.012 60);
+  --overlay: oklch(0.22 0.012 60 / 0.72);
+
+  --fg: oklch(0.94 0.008 85);
+  --fg-muted: oklch(0.72 0.012 70);
+  --fg-subtle: oklch(0.58 0.012 70);
+  --fg-faint: oklch(0.4 0.01 70);
+
+  --border: oklch(0.32 0.012 60);
+  --border-strong: oklch(0.42 0.014 60);
+  --ring: oklch(0.7 0.14 45 / 0.45);
+
+  --brand: oklch(0.74 0.14 50);
+  --brand-hover: oklch(0.8 0.14 50);
+  --brand-fg: oklch(0.18 0.012 60);
+  --brand-bg: oklch(0.3 0.05 50);
+
+  --success: oklch(0.72 0.15 155);
+  --success-bg: oklch(0.3 0.06 155);
+  --warning: oklch(0.78 0.14 80);
+  --warning-bg: oklch(0.32 0.07 80);
+  --danger: oklch(0.68 0.19 25);
+  --danger-bg: oklch(0.3 0.08 25);
+  --info: oklch(0.7 0.13 235);
+  --info-bg: oklch(0.3 0.06 235);
+
+  --glass-bg: oklch(0.22 0.012 60 / 0.55);
+  --glass-border: oklch(1 0 0 / 0.08);
+
+  color-scheme: dark;
+}
+
 /* ---------------- Density ---------------- */
 [data-density="compact"] {
   --row-h: 36px;
