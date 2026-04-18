@@ -212,22 +212,23 @@ function TweaksContent({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {/* Row 2: Layout segmented */}
+      {/* Row 2: Layout — 用 select 承载（preset 数量可扩展，segmented 会溢出） */}
       <div className="tweaks__row">
         <span className="tweaks__row-label">{t('theme.layoutLabel')}</span>
-        <div className="segmented">
-          {layoutOptions.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              className={`segmented__btn${presetId === l.id ? ' segmented__btn--active' : ''}`}
-              onClick={() => setPreset(l.id)}
-              aria-pressed={presetId === l.id}
-            >
-              <LayoutIcon presetId={l.id} size={12} />
-              <span style={{ marginLeft: 4 }}>{l.name}</span>
-            </button>
-          ))}
+        <div className="tweaks__select-wrap">
+          <LayoutIcon presetId={presetId} size={14} />
+          <select
+            className="tweaks__select"
+            value={presetId}
+            onChange={(e) => setPreset(e.target.value)}
+            aria-label={t('theme.layoutLabel')}
+          >
+            {layoutOptions.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

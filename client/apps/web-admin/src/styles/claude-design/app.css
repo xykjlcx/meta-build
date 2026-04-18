@@ -7,17 +7,29 @@ html,
 body,
 #root {
   height: 100%;
+  width: 100%;
+  margin: 0;
 }
 .app {
-  /* 用 dvh 跟随可视区域动态变化（浏览器地址栏、全屏切换），fallback 到 100vh */
+  /* 最强满屏保证：fixed + inset:0 脱离父级宽度影响；dvh 跟随可视区域动态变化 */
+  position: fixed;
+  inset: 0;
   height: 100vh;
   height: 100dvh;
-  min-height: 100dvh;
-  width: 100%;
+  width: 100vw;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--bg);
+}
+/* 认证页面等独立 shell 组件（没有 .app 包裹）也要保证满屏 */
+.auth {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
 }
 
 /* === TOP BAR === */
@@ -478,10 +490,12 @@ body,
 /* === Segmented === */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--bg-sunken);
   border-radius: 8px;
   padding: 3px;
   gap: 2px;
+  max-width: 100%;
 }
 .segmented__btn {
   padding: 5px 10px;
@@ -623,6 +637,29 @@ body,
   overflow: hidden;
 }
 .tweaks__swatch--active { border-color: var(--fg); transform: scale(1.08); }
+
+/* select 包装（layout preset 用） */
+.tweaks__select-wrap {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--bg-sunken); border-radius: 8px;
+  padding: 5px 10px 5px 12px;
+  max-width: 220px;
+}
+.tweaks__select-wrap svg { color: var(--fg-muted); flex-shrink: 0; }
+.tweaks__select {
+  appearance: none;
+  border: none; outline: none; background: transparent;
+  color: var(--fg);
+  font-size: 12px; font-weight: 500;
+  font-family: inherit;
+  padding: 0 16px 0 0;
+  min-width: 0; flex: 1;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+}
+.tweaks__select:focus { color: var(--fg); }
 
 /* === Responsive === */
 @media (max-width: 860px) {
