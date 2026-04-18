@@ -22,6 +22,15 @@
     "toggleDark": "切换明暗",
     "moreOptions": "更多选项"
   },
+  "topbar": {
+    "help": "帮助",
+    "inbox": "收件箱",
+    "notifications": "通知",
+    "profile": "个人信息",
+    "settings": "设置",
+    "logout": "退出登录",
+    "searchPlaceholder": "搜索功能、页面或菜单..."
+  },
   "search": {
     "placeholder": "搜索功能、页面或菜单...",
     "comingSoon": "全局搜索开发中",
@@ -32,7 +41,17 @@
     "inset": "Inset 壳",
     "insetDesc": "默认后台布局，内容区卡片化，适合管理系统。",
     "mix": "Mix（顶栏+侧栏）",
-    "mixDesc": "顶部模块切换 + 子侧栏结构，适合多模块 SaaS。"
+    "mixDesc": "顶部模块切换 + 子侧栏结构，适合多模块 SaaS。",
+    "claudeClassic": "Claude 经典",
+    "claudeClassicDesc": "标准顶栏 + 左侧栏（对齐 Claude Design classic）",
+    "claudeInset": "Claude 内嵌",
+    "claudeInsetDesc": "顶栏贴顶 + 主体内嵌白卡片（对齐 Claude Design inset）",
+    "claudeRail": "Claude 图标轨",
+    "claudeRailDesc": "窄图标侧栏 + 悬浮 label",
+    "headerTabs": {
+      "more": "更多模块"
+    },
+    "mainContent": "主内容区"
   },
   "mix": {
     "title": "模块工作区",
@@ -78,7 +97,7 @@
     "sidebarModeLabel": "侧栏模式",
     "sidebarModeHint": "当前布局不支持此维度",
     "summary": "当前组合",
-    "scale": { "default": "标准", "xs": "紧凑", "lg": "宽松" },
+    "scale": { "compact": "紧凑", "default": "标准", "comfortable": "舒适" },
     "radius": {
       "default": "跟随默认",
       "sm": "克制",
@@ -100,5 +119,19 @@
     "password": "密码",
     "login": "登录",
     "forgotPassword": "忘记密码"
+  },
+  "system": {
+    "switcher": "切换系统",
+    "admin": "管理后台",
+    "finance": "财务系统",
+    "crm": "客户管理",
+    "logistics": "物流打单",
+    "analytics": "数据分析",
+    "knowledge": "知识库",
+    "workflow": "工作流",
+    "messaging": "消息中心",
+    "more": "更多",
+    "placeholder": "更多系统即将推出",
+    "comingSoon": "敬请期待"
   }
 }

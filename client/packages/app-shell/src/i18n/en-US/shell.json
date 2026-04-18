@@ -22,6 +22,15 @@
     "toggleDark": "Toggle dark mode",
     "moreOptions": "More options"
   },
+  "topbar": {
+    "help": "Help",
+    "inbox": "Inbox",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "searchPlaceholder": "Search features, pages, or menus..."
+  },
   "search": {
     "placeholder": "Search features, pages, or menus...",
     "comingSoon": "Global search coming soon",
@@ -32,7 +41,17 @@
     "inset": "Inset Shell",
     "insetDesc": "Card-like default admin shell for everyday backoffice pages.",
     "mix": "Mix (Top + Side)",
-    "mixDesc": "Header-level module tabs with a secondary sidebar for multi-product SaaS."
+    "mixDesc": "Header-level module tabs with a secondary sidebar for multi-product SaaS.",
+    "claudeClassic": "Claude Classic",
+    "claudeClassicDesc": "Standard topbar + left sidebar (aligned with Claude Design classic).",
+    "claudeInset": "Claude Inset",
+    "claudeInsetDesc": "Topbar pinned to edge + inset white card body (aligned with Claude Design inset).",
+    "claudeRail": "Claude Rail",
+    "claudeRailDesc": "Narrow icon rail + hover-reveal labels.",
+    "headerTabs": {
+      "more": "More"
+    },
+    "mainContent": "Main content"
   },
   "mix": {
     "title": "Module Workspace",
@@ -78,7 +97,7 @@
     "sidebarModeLabel": "Sidebar Mode",
     "sidebarModeHint": "Not supported by current layout",
     "summary": "Current Mix",
-    "scale": { "default": "Standard", "xs": "Compact", "lg": "Relaxed" },
+    "scale": { "compact": "Compact", "default": "Standard", "comfortable": "Comfortable" },
     "radius": {
       "default": "System Default",
       "sm": "Tight",
@@ -100,5 +119,19 @@
     "password": "Password",
     "login": "Login",
     "forgotPassword": "Forgot Password"
+  },
+  "system": {
+    "switcher": "System Switcher",
+    "admin": "Admin",
+    "finance": "Finance",
+    "crm": "CRM",
+    "logistics": "Logistics",
+    "analytics": "Analytics",
+    "knowledge": "Knowledge",
+    "workflow": "Workflow",
+    "messaging": "Messaging",
+    "more": "More",
+    "placeholder": "More systems coming soon",
+    "comingSoon": "Coming soon"
   }
 }
