@@ -23,8 +23,8 @@ import { useTranslation } from 'react-i18next';
 import type { ShellLayoutProps } from '../../layouts/types';
 import type { MenuNode } from '../../menu';
 import { isDisplayNode } from '../../menu/menu-utils';
+import { ClaudeTweaksButton } from '../../components/claude-tweaks-button';
 import { ClaudeIcon } from './claude-icons';
-import { ClaudeInsetTweaksButton } from './claude-inset-tweaks';
 
 interface ClaudeInsetTopbarProps {
   menuTree: MenuNode[];
@@ -147,8 +147,8 @@ export function ClaudeInsetTopbar({
           <ClaudeIcon name="grid" size={16} />
         </button>
 
-        {/* Tweaks popover (theme/layout/density/language) */}
-        <ClaudeInsetTweaksButton label={t('theme.customize')} />
+        {/* Tweaks 按钮 —— 融合菜单（layout / style / scale / language） */}
+        <ClaudeTweaksButton label={t('theme.customize')} />
 
         {/* User chip */}
         <ClaudeInsetUserMenu

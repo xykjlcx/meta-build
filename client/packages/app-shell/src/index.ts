@@ -58,6 +58,10 @@ export {
   SystemSwitcherPopover,
   type SystemSwitcherPopoverProps,
 } from './components/system-switcher-popover';
+export {
+  ClaudeTweaksButton,
+  type ClaudeTweaksButtonProps,
+} from './components/claude-tweaks-button';
 
 // error
 export { GlobalErrorBoundary, GlobalErrorPage, GlobalNotFoundPage } from './error';

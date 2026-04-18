@@ -22,6 +22,7 @@ import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth';
+import { ClaudeTweaksButton } from '../../components/claude-tweaks-button';
 import type { ShellLayoutProps } from '../../layouts/types';
 import { type MenuNode, resolveMenuIcon } from '../../menu';
 import { isDisplayNode } from '../../menu/menu-utils';
@@ -34,7 +35,6 @@ import {
   IconHelp,
   IconInbox,
   IconMenu,
-  IconPalette,
   IconSearch,
 } from './claude-icons';
 
@@ -226,14 +226,8 @@ function RailTopbar({
           <IconGrid size={16} />
         </button>
 
-        <button
-          type="button"
-          className="topbar__icon-btn"
-          title={t('topbar.tweaksTitle', { defaultValue: 'Tweaks' })}
-          aria-label={t('topbar.tweaksTitle', { defaultValue: 'Tweaks' })}
-        >
-          <IconPalette size={16} />
-        </button>
+        {/* Tweaks 按钮 —— 融合菜单（layout / style / scale / language） */}
+        <ClaudeTweaksButton label={t('theme.customize')} />
 
         <RailUserBadge displayName={displayName} brandInitial={brandInitial} />
       </div>

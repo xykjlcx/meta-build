@@ -23,21 +23,14 @@ import {
   DropdownMenuTrigger,
 } from '@mb/ui-primitives';
 import type { KeyboardEvent } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { ShellLayoutProps } from '../../layouts/types';
 import type { MenuNode } from '../../menu';
 import { isDisplayNode } from '../../menu/menu-utils';
+import { ClaudeTweaksButton } from '../../components/claude-tweaks-button';
 import { SystemSwitcherPopover } from '../../components/system-switcher-popover';
-import { ClaudeClassicTweaks } from './claude-classic-tweaks';
 import { ClaudeIcon } from './claude-icons';
-
-interface PopoverPos {
-  top: number;
-  right: number;
-}
 
 export interface ClaudeClassicTopbarProps {
   menuTree: MenuNode[];
@@ -64,69 +57,6 @@ export function ClaudeClassicTopbar({
 
   // 仅展示 isDisplayNode 的顶层模块；prototype 是 2 个硬编码 tab，这里按 menuTree 渲染
   const inlineModules = menuTree.filter(isDisplayNode);
-
-  const [tweaksOpen, setTweaksOpen] = useState(false);
-  const [pos, setPos] = useState<PopoverPos>({ top: 0, right: 0 });
-  const tweaksBtnRef = useRef<HTMLButtonElement | null>(null);
-  const tweaksPopRef = useRef<HTMLDivElement | null>(null);
-
-  // 定位 popover：按钮底部 + 8px，右对齐（沿用 prototype 算法）
-  useLayoutEffect(() => {
-    if (!tweaksOpen || !tweaksBtnRef.current) return;
-    const r = tweaksBtnRef.current.getBoundingClientRect();
-    setPos({ top: r.bottom + 8, right: window.innerWidth - r.right });
-  }, [tweaksOpen]);
-
-  // 外点击 / Escape / resize / scroll 关闭（复刻 prototype 的 4 监听器）
-  useEffect(() => {
-    if (!tweaksOpen) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (
-        tweaksPopRef.current &&
-        target &&
-        !tweaksPopRef.current.contains(target) &&
-        tweaksBtnRef.current &&
-        !tweaksBtnRef.current.contains(target)
-      ) {
-        setTweaksOpen(false);
-      }
-    };
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') setTweaksOpen(false);
-    };
-    const reposition = () => {
-      if (!tweaksBtnRef.current) return;
-      const r = tweaksBtnRef.current.getBoundingClientRect();
-      setPos({ top: r.bottom + 8, right: window.innerWidth - r.right });
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    window.addEventListener('resize', reposition);
-    window.addEventListener('scroll', reposition, true);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', reposition);
-      window.removeEventListener('scroll', reposition, true);
-    };
-  }, [tweaksOpen]);
-
-  const popover =
-    tweaksOpen && typeof document !== 'undefined'
-      ? createPortal(
-          <div
-            ref={tweaksPopRef}
-            className="popover popover--tweaks"
-            style={{ top: pos.top, right: pos.right }}
-            role="dialog"
-            aria-label={t('tweaks.title', { defaultValue: 'Tweaks' })}
-          >
-            <ClaudeClassicTweaks onClose={() => setTweaksOpen(false)} />
-          </div>,
-          document.body,
-        )
-      : null;
 
   const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -227,24 +157,8 @@ export function ClaudeClassicTopbar({
         {/* 九宫格 systems switcher（与 inset / rail 保持一致） */}
         {systems && systems.length > 0 && <SystemSwitcherPopover systems={systems} />}
 
-        {/* Tweaks 按钮 —— 点击打开 portal popover */}
-        <button
-          ref={tweaksBtnRef}
-          type="button"
-          className="topbar__icon-btn"
-          title={t('tweaks.title', { defaultValue: 'Tweaks' })}
-          aria-label={t('tweaks.title', { defaultValue: 'Tweaks' })}
-          aria-expanded={tweaksOpen}
-          onClick={() => setTweaksOpen((v) => !v)}
-          style={
-            tweaksOpen
-              ? { background: 'var(--bg-sunken)', color: 'var(--fg)' }
-              : undefined
-          }
-        >
-          <ClaudeIcon name="palette" size={16} />
-        </button>
-        {popover}
+        {/* Tweaks 按钮 —— 融合菜单（layout / style / scale / language） */}
+        <ClaudeTweaksButton label={t('theme.customize')} />
 
         {/* User 按钮 —— .topbar__user pill 视觉 + DropdownMenu 行为 */}
         <DropdownMenu>
