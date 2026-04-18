@@ -5,8 +5,10 @@ import com.metabuild.infra.web.pagination.PageRequestDto;
 import com.metabuild.infra.web.pagination.PaginationPolicy;
 import com.metabuild.infra.security.RequirePermission;
 import com.metabuild.platform.iam.api.cmd.RoleCreateCmd;
+import com.metabuild.platform.iam.api.vo.RoleMenusVo;
 import com.metabuild.platform.iam.api.vo.RoleVo;
 import com.metabuild.platform.iam.api.cmd.RoleUpdateCmd;
+import com.metabuild.platform.iam.api.vo.UserVo;
 import com.metabuild.platform.iam.domain.menu.MenuService;
 import com.metabuild.platform.iam.domain.role.RoleService;
 import jakarta.validation.Valid;
@@ -67,5 +69,23 @@ public class RoleController {
     @RequirePermission("iam:role:assignMenu")
     public void assignMenus(@PathVariable Long id, @RequestBody List<Long> menuIds) {
         menuService.assignMenusToRole(id, menuIds);
+    }
+
+    /** 查角色已分配的菜单 ID 列表（编辑态回显） */
+    @GetMapping("/{id}/menus")
+    @RequirePermission("iam:role:detail")
+    public RoleMenusVo getMenus(@PathVariable Long id) {
+        return new RoleMenusVo(menuService.findMenuIdsByRoleId(id));
+    }
+
+    /** 查角色成员（分页 + keyword 模糊，含启用+禁用） */
+    @GetMapping("/{id}/members")
+    @RequirePermission("iam:role:viewMembers")
+    public PageResult<UserVo> listMembers(
+        @PathVariable Long id,
+        @ParameterObject PageRequestDto request,
+        @RequestParam(required = false) String keyword
+    ) {
+        return roleService.listMembers(id, paginationPolicy.normalize(request), keyword);
     }
 }

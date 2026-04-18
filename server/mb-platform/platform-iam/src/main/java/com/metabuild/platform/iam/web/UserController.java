@@ -2,13 +2,18 @@ package com.metabuild.platform.iam.web;
 
 import com.metabuild.common.dto.PageResult;
 import com.metabuild.common.security.CurrentUser;
-import com.metabuild.infra.web.pagination.PageRequestDto;
 import com.metabuild.infra.web.pagination.PaginationPolicy;
 import com.metabuild.infra.security.RequirePermission;
 import com.metabuild.platform.iam.api.cmd.AssignRolesCmd;
 import com.metabuild.platform.iam.api.cmd.ChangePasswordCmd;
+import com.metabuild.platform.iam.api.cmd.ProfileUpdateCmd;
 import com.metabuild.platform.iam.api.cmd.ResetPasswordCmd;
+import com.metabuild.platform.iam.api.cmd.UserBatchPatchCmd;
 import com.metabuild.platform.iam.api.cmd.UserCreateCmd;
+import com.metabuild.platform.iam.api.query.UserListQuery;
+import com.metabuild.platform.iam.api.vo.UserBatchResultVo;
+import com.metabuild.platform.iam.api.vo.UserListVo;
+import com.metabuild.platform.iam.api.vo.UserRolesVo;
 import com.metabuild.platform.iam.api.vo.UserVo;
 import com.metabuild.platform.iam.api.cmd.UserUpdateCmd;
 import com.metabuild.platform.iam.domain.user.UserService;
@@ -34,8 +39,15 @@ public class UserController {
 
     @GetMapping
     @RequirePermission("iam:user:list")
-    public PageResult<UserVo> list(@ParameterObject PageRequestDto request) {
-        return userService.list(paginationPolicy.normalize(request));
+    public PageResult<UserListVo> list(@ParameterObject UserListRequestDto request) {
+        UserListQuery query = new UserListQuery(
+            paginationPolicy.normalize(request),
+            request.getDeptId(),
+            Boolean.TRUE.equals(request.getIncludeDescendants()),
+            request.getStatus(),
+            request.getKeyword()
+        );
+        return userService.listForAdmin(query);
     }
 
     @GetMapping("/{id}")
@@ -71,6 +83,12 @@ public class UserController {
         userService.changePassword(currentUser.userId(), request);
     }
 
+    /** 修改自己的 profile（nickname / email / phone / avatar，无需权限） */
+    @PutMapping("/me")
+    public UserVo updateMyProfile(@Valid @RequestBody ProfileUpdateCmd request) {
+        return userService.updateMyProfile(currentUser.userId(), request);
+    }
+
     /** 管理员重置用户密码 */
     @PostMapping("/{id}/reset-password")
     @RequirePermission("iam:user:resetPassword")
@@ -83,5 +101,19 @@ public class UserController {
     @RequirePermission("iam:user:assignRole")
     public void assignRoles(@PathVariable Long id, @Valid @RequestBody AssignRolesCmd request) {
         roleService.assignRolesToUser(id, request);
+    }
+
+    /** 查用户已分配的角色 ID 列表（编辑态回显） */
+    @GetMapping("/{id}/roles")
+    @RequirePermission("iam:user:detail")
+    public UserRolesVo getRoles(@PathVariable Long id) {
+        return new UserRolesVo(roleService.findRoleIdsByUserId(id));
+    }
+
+    /** 批量更新用户（PATCH deptId / status，上限 100） */
+    @PutMapping("/batch")
+    @RequirePermission("iam:user:batchUpdate")
+    public UserBatchResultVo batchUpdate(@Valid @RequestBody UserBatchPatchCmd request) {
+        return userService.batchPatch(request);
     }
 }
