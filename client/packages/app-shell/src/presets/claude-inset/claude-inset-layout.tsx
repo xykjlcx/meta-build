@@ -29,6 +29,7 @@ import { Bell, ChevronDown, HelpCircle, Inbox, LogOut, Settings, User } from 'lu
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '../../auth';
+import { BgBlobs } from '../../components/bg-blobs';
 import { DarkModeToggle } from '../../components/dark-mode-toggle';
 import { HeaderTabSwitcher } from '../../components/header-tab-switcher';
 import { SystemSwitcherPopover } from '../../components/system-switcher-popover';
@@ -65,14 +66,7 @@ export function ClaudeInsetLayout({
     <TooltipProvider>
       <div className="relative flex h-screen flex-col overflow-hidden bg-sidebar text-foreground">
         {/* bg-blobs 背景装饰：brand 色左上（opacity 0.35）+ info 色右下（opacity 0.22） */}
-        <div
-          data-testid="bg-blobs"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <div className="absolute -top-24 -left-20 h-[500px] w-[500px] rounded-full bg-primary opacity-[0.35] blur-[120px]" />
-          <div className="absolute -bottom-36 -right-24 h-[500px] w-[500px] rounded-full bg-info opacity-[0.22] blur-[120px]" />
-        </div>
+        <BgBlobs />
 
         <InsetTopbar
           menuTree={menuTree}
