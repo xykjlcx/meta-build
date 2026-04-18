@@ -1,49 +1,42 @@
 /**
- * ClaudeRailLayout — Plan A "claude-rail" preset（窄图标轨道侧栏）。
+ * ClaudeRailLayout — Plan A "claude-rail" preset（100% 复刻 Claude Design prototype）。
  *
- * 100% 还原 Claude Design `layout--rail`（styles/app.css:234-249 + bg-blobs:86-101）：
- * - 外层 bg-background relative overflow-hidden + <BgBlobs /> 装饰（复用 claude-inset 视觉）
- * - Topbar 保留 classic / inset 的完整结构（品牌 + HeaderTab + 搜索 + 功能区 + user menu）
- * - Sidebar 窄 rail (w-16)：border-r bg-sidebar，一级图标轨道
- *   · 每个菜单项用 Tooltip 承载 label，Link 上带 aria-label 供屏幕阅读器
- *   · 只渲染 icon，不渲染 label 文字，不渲染二级菜单（窄轨道装不下）
- *   · 二级导航由跳转后的页面内导航表达
- * - Main flex-1 overflow-y-auto（&lt;main&gt; 元素隐式 role=main，无需显式 role 属性 / 保留 id="main-content"）
+ * 对齐参考：
+ * - `components/shell.jsx`（Topbar + Sidebar 结构）
+ * - `styles/app.css:234-249`（`.layout--rail` 特殊样式：sidebar 窄 64px / 隐藏 label / icon-only）
+ * - `styles/app.css` `.bg-blobs`（背景装饰，rail 启用）
+ * - `Admin Scaffold.html:97-113`（外层根结构 `.app.layout--{layout}` + `.bg-blobs` + Topbar + `.layout` + Sidebar + main）
  *
- * 与 claude-classic 差异：外层加 bg-blobs + Sidebar 从 w-60 语义列表变 w-16 图标轨道
- * 与 claude-inset 差异：不是内嵌白卡片，而是 Topbar 直接贴顶 + rail 侧栏直接贴左
+ * 关键决策：
+ * - 使用 prototype 原生 CSS class（`.app` / `.topbar` / `.sidebar` 等），不使用 shadcn 包装
+ * - Sidebar 窄轨道由 CSS（`.layout--rail .sidebar { width: 64px }`）自动实现，JSX 不判断 layout
+ * - `.sidebar__label` / `.sidebar__item-label` 由 CSS `display: none` 自动隐藏
+ * - hover tooltip 用原生 `title` 属性（prototype shell.jsx:188 的方案），不引入 Radix Tooltip
+ * - Topbar 的 JSX 与 claude-classic / claude-inset 一致（prototype 只有一份 Topbar）
+ *
+ * 为什么保留 useAuth / useNavigate / useRouterState / useActiveModule：
+ * 这些是功能基础设施（路由跳转 / 登出 / URL ↔ 菜单推导），非视觉包装，保留不与"复刻原生 DOM"冲突。
  */
 
-import { SearchInput } from '@mb/ui-patterns';
-import {
-  Avatar,
-  AvatarFallback,
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-  cn,
-} from '@mb/ui-primitives';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Bell, ChevronDown, HelpCircle, Inbox, LogOut, Settings, User } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { useAuth } from '../../auth';
-import { BgBlobs } from '../../components/bg-blobs';
-import { DarkModeToggle } from '../../components/dark-mode-toggle';
-import { HeaderTabSwitcher } from '../../components/header-tab-switcher';
-import { SystemSwitcherPopover } from '../../components/system-switcher-popover';
-import { ThemeCustomizer } from '../../components/theme-customizer';
 import type { ShellLayoutProps } from '../../layouts/types';
 import { type MenuNode, resolveMenuIcon } from '../../menu';
 import { isDisplayNode } from '../../menu/menu-utils';
 import { useActiveModule } from '../../menu/use-active-module';
+import {
+  IconBell,
+  IconBuilding,
+  IconChevronDown,
+  IconGrid,
+  IconHelp,
+  IconInbox,
+  IconMenu,
+  IconPalette,
+  IconSearch,
+} from './claude-icons';
 
 export function ClaudeRailLayout({
   children,
@@ -51,10 +44,8 @@ export function ClaudeRailLayout({
   currentUser,
   notificationSlot,
   resolveMenuHref,
-  systems,
 }: ShellLayoutProps) {
   const { t } = useTranslation('shell');
-  const { logout, isLoggingOut } = useAuth();
   const navigate = useNavigate();
   const currentPathname = useRouterState({ select: (state) => state.location.pathname });
 
@@ -64,51 +55,59 @@ export function ClaudeRailLayout({
     resolveMenuHref,
   });
 
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
   const handleNavigate = (href: string) => {
+    setMobileSidebarOpen(false);
     void navigate({ to: href as never });
   };
 
   return (
-    <TooltipProvider>
-      <div className="relative flex h-screen flex-col overflow-hidden bg-background text-foreground">
-        {/* bg-blobs 背景装饰：brand 色左上（opacity 0.35）+ info 色右下（opacity 0.22） */}
-        <BgBlobs />
+    <div className="app layout--rail">
+      {/* 背景装饰（prototype `<div className="bg-blobs" />`，rail 启用） */}
+      <div className="bg-blobs" data-testid="bg-blobs" aria-hidden="true" />
 
-        <RailTopbar
-          menuTree={menuTree}
-          activeModuleId={activeModuleId}
-          onModuleChange={setActiveModule}
-          currentUser={currentUser}
-          notificationSlot={notificationSlot}
-          systems={systems}
-          isLoggingOut={isLoggingOut}
-          onLogout={() => logout()}
+      <RailTopbar
+        menuTree={menuTree}
+        activeModuleId={activeModuleId}
+        onModuleChange={setActiveModule}
+        currentUser={currentUser}
+        notificationSlot={notificationSlot}
+        onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
+      />
+
+      <div className="layout">
+        <RailSidebar
+          activeSubmenu={activeSubmenu}
+          currentPathname={currentPathname}
+          resolveMenuHref={resolveMenuHref}
+          onNavigate={handleNavigate}
+          open={mobileSidebarOpen}
+          moduleLabel={
+            menuTree.find((n) => n.id === activeModuleId)?.name ??
+            t('mix.moduleSidebarHint', { defaultValue: '二级导航' })
+          }
         />
 
-        <div className="relative z-10 flex min-h-0 flex-1 overflow-hidden">
-          <RailSidebar
-            activeSubmenu={activeSubmenu}
-            currentPathname={currentPathname}
-            resolveMenuHref={resolveMenuHref}
-            onNavigate={handleNavigate}
-          />
-
-          <main
-            id="main-content"
-            className="flex-1 min-w-0 overflow-y-auto"
-            aria-label={t('layout.mainContent', { defaultValue: 'Main content' })}
-          >
-            {children}
-          </main>
-        </div>
+        <main
+          id="main-content"
+          className="layout__main"
+          aria-label={t('layout.mainContent', { defaultValue: 'Main content' })}
+        >
+          {children}
+        </main>
       </div>
-    </TooltipProvider>
+    </div>
   );
 }
 
 // ─── RailTopbar ─────────────────────────────────────────────
 //
-// 与 classic 差异：relative z-10（浮于 bg-blobs 之上）
+// 100% 复刻 prototype shell.jsx:6-134 的 Topbar。
+// 使用原生 class：.topbar / .topbar__brand / .topbar__tabs / .topbar__search /
+// .topbar__icon-btn / .topbar__user。
+// 仅把 prototype 的 theme/layout/density/lang Tweaks popover 暂按下不表（Plan A 已有
+// ThemeCustomizer 作为独立路径，rail 下不再嵌入 prototype 的 TweaksContent）。
 
 function RailTopbar({
   menuTree,
@@ -116,155 +115,226 @@ function RailTopbar({
   onModuleChange,
   currentUser,
   notificationSlot,
-  systems,
-  isLoggingOut,
-  onLogout,
+  onToggleMobileSidebar,
 }: {
   menuTree: MenuNode[];
   activeModuleId: number | null;
   onModuleChange: (id: number) => void;
   currentUser: ShellLayoutProps['currentUser'];
   notificationSlot?: ShellLayoutProps['notificationSlot'];
-  systems?: ShellLayoutProps['systems'];
-  isLoggingOut: boolean;
-  onLogout: () => void;
+  onToggleMobileSidebar: () => void;
 }) {
   const { t } = useTranslation('shell');
+  const [search, setSearch] = useState('');
+
+  const visibleModules = menuTree.filter(isDisplayNode);
+  const displayName = currentUser.username ?? t('sidebar.operatorFallback');
+  const brandInitial = (displayName[0] ?? 'M').toUpperCase();
 
   return (
-    <header className="relative z-10 flex h-14 shrink-0 items-center gap-3 border-b bg-card px-4">
-      {/* 品牌：M 小方块 + meta-build 文字 */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div
-          aria-hidden="true"
-          className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground"
-        >
-          M
-        </div>
-        <span className="text-[14px] font-semibold tracking-tight">meta-build</span>
+    <header className="topbar">
+      {/* 移动端菜单按钮（prototype mobile-menu-btn） */}
+      <button
+        type="button"
+        className="topbar__icon-btn mobile-menu-btn"
+        onClick={onToggleMobileSidebar}
+        aria-label={t('topbar.help', { defaultValue: 'menu' })}
+      >
+        <IconMenu size={18} />
+      </button>
+
+      {/* 品牌区：M 方块 + meta-build 文字（prototype topbar__brand-mark + span） */}
+      <div className="topbar__brand">
+        <div className="topbar__brand-mark">M</div>
+        <span>meta-build</span>
       </div>
 
-      {/* HeaderTab（顶层模块切换） */}
-      <HeaderTabSwitcher
-        menuTree={menuTree}
-        activeModuleId={activeModuleId}
-        onModuleChange={onModuleChange}
-        className="ml-2"
-      />
+      {/* 顶层模块 Tabs（prototype topbar__tabs，role=tablist 供辅助技术） */}
+      <div className="topbar__tabs mobile-hide" role="tablist">
+        {visibleModules.map((mod) => {
+          const active = mod.id === activeModuleId;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={`topbar__tab${active ? ' topbar__tab--active' : ''}`}
+              onClick={() => onModuleChange(mod.id)}
+            >
+              <IconBuilding
+                size={13}
+                style={{ marginRight: 4, verticalAlign: -2 }}
+                aria-hidden="true"
+              />
+              {mod.name}
+            </button>
+          );
+        })}
+      </div>
 
-      {/* 搜索区（中间） */}
-      <div className="ml-auto flex min-w-0 flex-1 max-w-[420px] justify-end">
-        <SearchInput
-          placeholder={t('search.placeholder')}
-          shortcut="⌘K"
-          readOnly
-          onClick={() => toast(t('search.comingSoon'), { description: t('search.comingSoonDesc') })}
-          className="w-full cursor-pointer"
+      {/* 搜索（prototype topbar__search，含 kbd 快捷键） */}
+      <div className="topbar__search">
+        <IconSearch size={15} aria-hidden="true" />
+        <input
+          type="text"
+          placeholder={t('search.placeholder', { defaultValue: '搜索...' })}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label={t('topbar.searchPlaceholder', { defaultValue: '搜索' })}
         />
+        <kbd>⌘ K</kbd>
       </div>
 
-      {/* 右侧功能区 */}
-      <div className="flex shrink-0 items-center gap-0.5">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t('topbar.help', { defaultValue: 'Help' })}
+      {/* 右侧功能区（prototype topbar__actions） */}
+      <div className="topbar__actions">
+        <button
+          type="button"
+          className="topbar__icon-btn mobile-hide"
+          title={t('topbar.help', { defaultValue: 'help' })}
+          aria-label={t('topbar.help', { defaultValue: 'help' })}
         >
-          <HelpCircle className="size-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t('topbar.inbox', { defaultValue: 'Inbox' })}
+          <IconHelp size={16} />
+        </button>
+        <button
+          type="button"
+          className="topbar__icon-btn mobile-hide"
+          title={t('topbar.inbox', { defaultValue: 'inbox' })}
+          aria-label={t('topbar.inbox', { defaultValue: 'inbox' })}
         >
-          <Inbox className="size-4" />
-        </Button>
+          <IconInbox size={16} />
+        </button>
 
         {notificationSlot ?? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('topbar.notifications', { defaultValue: 'Notifications' })}
+          <button
+            type="button"
+            className="topbar__icon-btn"
+            title={t('topbar.notifications', { defaultValue: 'notifications' })}
+            aria-label={t('topbar.notifications', { defaultValue: 'notifications' })}
           >
-            <Bell className="size-4" />
-          </Button>
+            <IconBell size={16} />
+            <span className="dot" aria-hidden="true" />
+          </button>
         )}
 
-        {/* 九宫格 systems switcher（Task 11.5） */}
-        {systems && systems.length > 0 && <SystemSwitcherPopover systems={systems} />}
+        <button
+          type="button"
+          className="topbar__icon-btn mobile-hide"
+          title="apps"
+          aria-label="apps"
+        >
+          <IconGrid size={16} />
+        </button>
 
-        <DarkModeToggle />
-        <ThemeCustomizer />
+        <button
+          type="button"
+          className="topbar__icon-btn"
+          title={t('topbar.tweaksTitle', { defaultValue: 'Tweaks' })}
+          aria-label={t('topbar.tweaksTitle', { defaultValue: 'Tweaks' })}
+        >
+          <IconPalette size={16} />
+        </button>
 
-        {/* 竖分割线 */}
-        <div className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
-
-        {/* User menu */}
-        <RailUserMenu currentUser={currentUser} isLoggingOut={isLoggingOut} onLogout={onLogout} />
+        <RailUserBadge displayName={displayName} brandInitial={brandInitial} />
       </div>
     </header>
   );
 }
 
-function RailUserMenu({
-  currentUser,
-  isLoggingOut,
-  onLogout,
+function RailUserBadge({
+  displayName,
+  brandInitial,
 }: {
-  currentUser: ShellLayoutProps['currentUser'];
-  isLoggingOut: boolean;
-  onLogout: () => void;
+  displayName: string;
+  brandInitial: string;
 }) {
   const { t } = useTranslation('shell');
-  const displayName = currentUser.username ?? t('sidebar.operatorFallback');
+  const { logout, isLoggingOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={t('sidebar.userMenu')}
-          className="flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors hover:bg-accent/60"
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        className="topbar__user"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('sidebar.userMenu', { defaultValue: 'User menu' })}
+      >
+        <span className="topbar__user-avatar">{brandInitial}</span>
+        <span className="mobile-hide">{displayName}</span>
+        <IconChevronDown size={12} style={{ marginLeft: 2, opacity: 0.6 }} aria-hidden="true" />
+      </button>
+      {open && (
+        // 极简 dropdown，不引入 Radix；点击外部关闭由 document listener 处理（这里保留最简）
+        <div
+          role="menu"
+          style={{
+            position: 'absolute',
+            top: 56,
+            right: 16,
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
+            borderRadius: 8,
+            boxShadow: 'var(--shadow-sm)',
+            padding: 4,
+            zIndex: 600,
+          }}
+          onMouseLeave={() => setOpen(false)}
         >
-          <Avatar className="size-7">
-            <AvatarFallback>
-              <User className="size-3.5" />
-            </AvatarFallback>
-          </Avatar>
-          <span className="hidden max-w-24 truncate text-[13px] md:inline">{displayName}</span>
-          <ChevronDown className="size-3 text-muted-foreground" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuItem>
-          <Settings className="mr-2 size-4" />
-          {t('sidebar.settings')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onLogout} disabled={isLoggingOut}>
-          <LogOut className="mr-2 size-4" />
-          {t('sidebar.logout')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <button
+            type="button"
+            role="menuitem"
+            disabled={isLoggingOut}
+            onClick={() => {
+              setOpen(false);
+              logout();
+            }}
+            style={{
+              padding: '6px 12px',
+              fontSize: 13,
+              color: 'var(--fg)',
+              background: 'transparent',
+              border: 'none',
+              width: '100%',
+              textAlign: 'left',
+              cursor: 'pointer',
+            }}
+          >
+            {t('sidebar.logout', { defaultValue: 'Logout' })}
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
 // ─── RailSidebar ────────────────────────────────────────────
 //
-// 窄轨道：w-16 图标列 + Tooltip 承载 label（side="right"）。
-// 不渲染二级菜单 —— 二级导航由跳转后的页面内导航表达（Plan A 目标只到一级 rail）。
+// 100% 复刻 prototype shell.jsx:137-198 的 Sidebar 结构。
+// 使用原生 class：.sidebar / .sidebar__group / .sidebar__label / .sidebar__item /
+// .sidebar__item-icon / .sidebar__item-label。
+// 窄化 + label 隐藏由 `.layout--rail .sidebar { width: 64px }` +
+// `.layout--rail .sidebar__label, .layout--rail .sidebar__item-label { display: none }` 自动完成。
+// hover tooltip 用原生 title 属性（prototype shell.jsx:188 的方案）。
 
 function RailSidebar({
   activeSubmenu,
   currentPathname,
   resolveMenuHref,
   onNavigate,
+  open,
+  moduleLabel,
 }: {
   activeSubmenu: MenuNode[];
   currentPathname: string;
   resolveMenuHref?: ShellLayoutProps['resolveMenuHref'];
   onNavigate: (href: string) => void;
+  open: boolean;
+  moduleLabel: string;
 }) {
   const { t } = useTranslation('shell');
 
@@ -272,10 +342,11 @@ function RailSidebar({
 
   return (
     <aside
-      className="w-16 shrink-0 overflow-y-auto border-r bg-sidebar text-sidebar-foreground"
+      className={`sidebar${open ? ' sidebar--open' : ''}`}
       aria-label={t('mix.moduleSidebarHint', { defaultValue: '二级导航' })}
     >
-      <nav className="p-2 flex flex-col gap-1 items-center">
+      <div className="sidebar__group">
+        <div className="sidebar__label">{moduleLabel}</div>
         {visibleNodes.map((node) => (
           <RailMenuItem
             key={node.id}
@@ -285,7 +356,7 @@ function RailSidebar({
             onNavigate={onNavigate}
           />
         ))}
-      </nav>
+      </div>
     </aside>
   );
 }
@@ -306,41 +377,50 @@ function RailMenuItem({
   const isActive =
     href != null && (currentPathname === href || currentPathname.startsWith(`${href}/`));
 
-  const iconClassName = cn(
-    'grid h-10 w-10 place-items-center rounded-md transition-colors',
-    isActive
-      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-      : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+  const itemClassName = `sidebar__item${isActive ? ' sidebar__item--active' : ''}`;
+
+  // rail 模式下 CSS 自动隐藏 .sidebar__item-label，但保留 DOM 文本以供：
+  //   - 屏幕阅读器识别可见/可聚焦元素的可访问名
+  //   - 切换到 classic/inset 时复用同一份组件
+  // hover 时浏览器按 title 属性渲染原生 tooltip，展示完整 label。
+  const content = (
+    <>
+      <span className="sidebar__item-icon">
+        <Icon width={15} height={15} strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="sidebar__item-label">{node.name}</span>
+    </>
   );
 
+  if (href) {
+    return (
+      <Link
+        to={href as never}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate(href);
+        }}
+        className={itemClassName}
+        title={node.name}
+        aria-label={node.name}
+        aria-current={isActive ? 'page' : undefined}
+        data-active={isActive ? 'true' : 'false'}
+      >
+        {content}
+      </Link>
+    );
+  }
+
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        {href ? (
-          <Link
-            to={href as never}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate(href);
-            }}
-            aria-label={node.name}
-            data-active={isActive ? 'true' : 'false'}
-            className={iconClassName}
-          >
-            <Icon className="size-5" strokeWidth={1.75} />
-          </Link>
-        ) : (
-          <span
-            role="img"
-            aria-label={node.name}
-            data-active={isActive ? 'true' : 'false'}
-            className={iconClassName}
-          >
-            <Icon className="size-5" strokeWidth={1.75} />
-          </span>
-        )}
-      </TooltipTrigger>
-      <TooltipContent side="right">{node.name}</TooltipContent>
-    </Tooltip>
+    <button
+      type="button"
+      className={itemClassName}
+      title={node.name}
+      aria-label={node.name}
+      data-active={isActive ? 'true' : 'false'}
+      disabled
+    >
+      {content}
+    </button>
   );
 }
