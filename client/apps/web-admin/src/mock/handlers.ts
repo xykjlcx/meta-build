@@ -1277,6 +1277,44 @@ export const handlers = [
     return new HttpResponse(null, { status: 200 });
   }),
 
+  http.get('/api/v1/roles/:id/menus', ({ params }) => {
+    const roleId = Number(params.id);
+    if (!findRole(roleId)) {
+      return problemJson(404, 'Not Found', '角色不存在');
+    }
+    return HttpResponse.json(roleMenuMap[roleId] ?? []);
+  }),
+
+  http.get('/api/v1/roles/:id/members', ({ params, request }) => {
+    const roleId = Number(params.id);
+    if (!findRole(roleId)) {
+      return problemJson(404, 'Not Found', '角色不存在');
+    }
+    const url = new URL(request.url);
+    const page = parsePositiveInteger(url.searchParams.get('page'), 1);
+    const size = parsePositiveInteger(url.searchParams.get('size'), 20);
+    const keyword = url.searchParams.get('keyword')?.trim().toLowerCase() ?? '';
+
+    let members = userStore.filter((user) => userRoleMap[user.id]?.includes(roleId));
+    if (keyword) {
+      members = members.filter(
+        (user) =>
+          user.username.toLowerCase().includes(keyword) ||
+          (user.nickname ?? '').toLowerCase().includes(keyword) ||
+          (user.email ?? '').toLowerCase().includes(keyword),
+      );
+    }
+    return HttpResponse.json(paginate(members, page, size));
+  }),
+
+  http.get('/api/v1/users/:id/roles', ({ params }) => {
+    const userId = Number(params.id);
+    if (!findUser(userId)) {
+      return problemJson(404, 'Not Found', '用户不存在');
+    }
+    return HttpResponse.json(userRoleMap[userId] ?? []);
+  }),
+
   http.get('/api/v1/users', ({ request }) => {
     const url = new URL(request.url);
     const page = parsePositiveInteger(url.searchParams.get('page'), 1);

@@ -1,9 +1,9 @@
 /**
  * ClaudeTweaksButton — 三个 claude-* preset 共享的调色板融合菜单按钮。
  *
- * 融合了以下四个维度的切换：
- *   1. Layout preset（从 layoutRegistry 动态读取所有已注册 preset）
- *   2. Style（主题色调，从 styleRegistry 读取）
+ * 融合了以下五个维度的切换：
+ *   1. Style（主题色调，从 styleRegistry 读取）
+ *   2. Layout preset（从 layoutRegistry 动态读取所有已注册 preset）
  *   3. ColorMode（light / dark）
  *   4. Scale（compact / default / comfortable）
  *   5. Language（zh-CN / en-US）
@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../i18n/use-language';
 import { layoutRegistry } from '../layouts/registry-core';
 import { useLayoutPreset } from '../layouts/use-layout-preset';
-import { type ThemeScale, useStyle } from '../theme';
+import { type ColorMode, type ThemeScale, useStyle } from '../theme';
 
 // ─── Inline SVG：palette 图标（与 prototype icons.jsx 一致，stroke-width 1.75）───────────
 
@@ -146,7 +146,7 @@ function swatchBg(id: StyleId | string): string {
 
 function TweaksContent({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('shell');
-  const { styleId, setStyle, scale, setScale } = useStyle();
+  const { styleId, setStyle, scale, setScale, colorMode, setColorMode } = useStyle();
   const { presetId, setPreset } = useLayoutPreset();
   const { language, setLanguage } = useLanguage();
 
@@ -167,6 +167,11 @@ function TweaksContent({ onClose }: { onClose: () => void }) {
   const languages: Array<{ id: 'zh-CN' | 'en-US'; name: string }> = [
     { id: 'zh-CN', name: '中文' },
     { id: 'en-US', name: 'English' },
+  ];
+
+  const colorModes: Array<{ id: ColorMode; name: string }> = [
+    { id: 'light', name: t('theme.colorMode.light', { defaultValue: 'Light' }) },
+    { id: 'dark', name: t('theme.colorMode.dark', { defaultValue: 'Dark' }) },
   ];
 
   return (
@@ -226,7 +231,27 @@ function TweaksContent({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {/* Row 3: Density segmented */}
+      {/* Row 3: ColorMode segmented */}
+      <div className="tweaks__row">
+        <span className="tweaks__row-label">
+          {t('theme.colorModeLabel', { defaultValue: 'Mode' })}
+        </span>
+        <div className="segmented">
+          {colorModes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={`segmented__btn${colorMode === m.id ? ' segmented__btn--active' : ''}`}
+              onClick={() => setColorMode(m.id)}
+              aria-pressed={colorMode === m.id}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Row 4: Density segmented */}
       <div className="tweaks__row">
         <span className="tweaks__row-label">{t('theme.scaleLabel')}</span>
         <div className="segmented">
