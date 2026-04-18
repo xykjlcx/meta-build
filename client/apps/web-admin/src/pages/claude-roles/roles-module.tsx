@@ -1,12 +1,21 @@
 // RolesModule —— 从 prototype roles.jsx 42~97 行 1:1 移植
 // view state 内部 useState 管理(list / detail / edit / create),不引入 router 子路由
+// 数据源：真实 API（useRolesPageData + useRoleGrants）
 
 import { useState } from 'react';
-import { ROLES, ROLE_GRANTS, STRINGS } from '../../data/claude-demo-data';
+import { STRINGS } from '../../data/claude-demo-data';
+import {
+  grantsToMenuIds,
+  useCreateRole,
+  useDeleteRole,
+  useRoleGrants,
+  useRolesPageData,
+  useUpdateRole,
+} from './adapters';
 import { countGranted } from './helpers';
 import { RoleDetail } from './role-detail';
-import { RoleList } from './roles-list';
 import { RoleWizard } from './role-wizard';
+import { RoleList } from './roles-list';
 import type { Role, RoleGrants, RoleView } from './types';
 
 export function RolesModule() {
@@ -16,10 +25,40 @@ export function RolesModule() {
 
   const [view, setView] = useState<RoleView>('list');
   const [currentId, setCurrentId] = useState<number | null>(null);
-  const [roles, setRoles] = useState<Role[]>(ROLES.map((r) => ({ ...r }) as Role));
-  const [grants, setGrants] = useState<Record<number, RoleGrants>>(() => ({ ...ROLE_GRANTS }));
+
+  // === 真实 API 数据 ===
+  const { roles, menuCodeMap, isLoading } = useRolesPageData();
+
+  // 当前角色的 grants（懒加载，view 不是 list 时才真正加载）
+  const activeId = view !== 'list' ? currentId : null;
+  const { grants: currentGrants } = useRoleGrants(activeId, menuCodeMap);
+
+  // mutations
+  const createRole = useCreateRole();
+  const updateRole = useUpdateRole();
+  const deleteRole = useDeleteRole();
+
+  // 本地 grants 覆盖（wizard 编辑时用于 draft 状态，不触发 API）
+  const [draftGrants, setDraftGrants] = useState<RoleGrants | null>(null);
+
+  // 活动 grants = wizard 草稿 OR API 拿到的 grants
+  const activeGrants: RoleGrants = draftGrants ?? currentGrants;
+
+  // grantsMap 供 list 页使用（只需要知道哪些 roleId 有 grants，list 页按需展示 perms 数量）
+  // 由于 API 没有批量 GET /roles/:id/menus，这里用 perms 字段（API 返回的 menuCount）
+  const grantsMap: Record<number, RoleGrants> = {};
 
   const byId = (id: number): Role | undefined => roles.find((r) => r.id === id);
+
+  if (isLoading) {
+    return (
+      <div className="page page-enter">
+        <div style={{ padding: 40, color: 'var(--fg-muted)', textAlign: 'center' }}>
+          {lang === 'zh' ? '加载中…' : 'Loading…'}
+        </div>
+      </div>
+    );
+  }
 
   if (view === 'detail' && currentId != null) {
     const role = byId(currentId);
@@ -30,10 +69,13 @@ export function RolesModule() {
     return (
       <RoleDetail
         role={role}
-        grants={grants[currentId] || {}}
+        grants={activeGrants}
         lang={lang}
         t={t}
-        onBack={() => setView('list')}
+        onBack={() => {
+          setDraftGrants(null);
+          setView('list');
+        }}
         onEdit={() => setView('edit')}
         onDelete={() => {
           const r = byId(currentId);
@@ -43,24 +85,20 @@ export function RolesModule() {
             return;
           }
           if (!confirm(lang === 'zh' ? '确定删除这个角色?' : 'Delete this role?')) return;
-          setRoles(roles.filter((x) => x.id !== currentId));
-          setView('list');
+          deleteRole.mutate(currentId, {
+            onSuccess: () => {
+              setDraftGrants(null);
+              setView('list');
+            },
+          });
         }}
         onDuplicate={() => {
           const r = byId(currentId);
           if (!r) return;
-          const id = Math.max(...roles.map((x) => x.id)) + 1;
-          const copy: Role = {
-            ...r,
-            id,
-            name_zh: r.name_zh + ' 副本',
-            name_en: r.name_en + ' (copy)',
-            builtin: false,
-          };
-          setRoles([...roles, copy]);
-          setGrants({ ...grants, [id]: { ...(grants[currentId] || {}) } });
-          setCurrentId(id);
-          setView('edit');
+          // 复制时进入 create 视图，携带当前 grants 作为初始 draft
+          setDraftGrants({ ...activeGrants });
+          setCurrentId(null);
+          setView('create');
         }}
       />
     );
@@ -68,26 +106,43 @@ export function RolesModule() {
 
   if (view === 'edit' || view === 'create') {
     const role = view === 'edit' && currentId != null ? byId(currentId) || null : null;
+    // 编辑时的初始 grants：使用 draft（复制场景）或当前 API grants
+    const initGrants: RoleGrants = view === 'edit' ? activeGrants : (draftGrants ?? {});
+
     return (
       <RoleWizard
         role={role}
-        grants={view === 'edit' && currentId != null ? grants[currentId] || {} : {}}
+        grants={initGrants}
         allRoles={roles}
-        allGrants={grants}
+        allGrants={grantsMap}
         lang={lang}
         t={t}
-        onCancel={() => setView(view === 'edit' ? 'detail' : 'list')}
-        onSave={(data, newGrants) => {
+        onCancel={() => {
+          setDraftGrants(null);
+          setView(view === 'edit' ? 'detail' : 'list');
+        }}
+        onSave={async (data, newGrants) => {
+          const menuIds = grantsToMenuIds(newGrants, menuCodeMap);
           if (view === 'edit' && currentId != null) {
-            setRoles(roles.map((x) => (x.id === currentId ? { ...x, ...data } : x)));
-            setGrants({ ...grants, [currentId]: newGrants });
-            setView('detail');
+            try {
+              await updateRole.mutateAsync(currentId, data, menuIds);
+              setDraftGrants(null);
+              setView('detail');
+            } catch (err) {
+              console.error('更新角色失败', err);
+            }
           } else {
-            const id = Math.max(...roles.map((x) => x.id)) + 1;
-            setRoles([...roles, { ...data, id, assigned: 0, perms: countGranted(newGrants) }]);
-            setGrants({ ...grants, [id]: newGrants });
-            setCurrentId(id);
-            setView('detail');
+            try {
+              const created = await createRole.mutateAsync(
+                { ...data, perms: countGranted(newGrants), assigned: 0 },
+                menuIds,
+              );
+              setDraftGrants(null);
+              setCurrentId(created.id);
+              setView('detail');
+            } catch (err) {
+              console.error('创建角色失败', err);
+            }
           }
         }}
       />
@@ -97,15 +152,21 @@ export function RolesModule() {
   return (
     <RoleList
       roles={roles}
-      grants={grants}
+      grants={grantsMap}
       lang={lang}
       t={t}
       onOpen={(id) => {
+        setDraftGrants(null);
         setCurrentId(id);
         setView('detail');
       }}
-      onCreate={() => setView('create')}
+      onCreate={() => {
+        setDraftGrants(null);
+        setCurrentId(null);
+        setView('create');
+      }}
       onEdit={(id) => {
+        setDraftGrants(null);
         setCurrentId(id);
         setView('edit');
       }}
