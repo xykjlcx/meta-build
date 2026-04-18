@@ -739,7 +739,7 @@ function createInitialMenuTree(): MenuRecord[] {
         {
           id: 2,
           parentId: 1,
-          name: '用户管理',
+          name: '成员与部门',
           permissionCode: 'iam:user:list',
           menuType: 'MENU' as const,
           icon: 'users',
@@ -824,17 +824,7 @@ function createInitialMenuTree(): MenuRecord[] {
           sortOrder: 3,
           visible: true,
           children: [
-            {
-              id: 41,
-              parentId: 40,
-              name: '部门管理',
-              permissionCode: 'iam:dept:list',
-              menuType: 'MENU' as const,
-              icon: 'building-2',
-              sortOrder: 1,
-              visible: true,
-              children: [],
-            },
+            // 部门管理（id=41）已合入 "成员与部门"（id=2）
             {
               id: 42,
               parentId: 40,

@@ -200,10 +200,9 @@ export function ClaudeDashboardPage() {
   const navigate = useNavigate();
 
   const onNavigate = (page: string) => {
-    // members 路由在 Claude Design port 期间会从 /system/users 迁移到 /system/members，
-    // 未迁移前先跳到现有 users 页；其余 page id 暂时打印
+    // members 路由已合并到 /system/members（原 users + depts 合一）
     if (page === 'members') {
-      void navigate({ to: '/system/users' });
+      void navigate({ to: '/system/members' });
       return;
     }
     // eslint-disable-next-line no-console

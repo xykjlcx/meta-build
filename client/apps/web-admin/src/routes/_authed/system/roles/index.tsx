@@ -1,6 +1,8 @@
+import { requireAuth } from '@mb/app-shell';
 import { createFileRoute } from '@tanstack/react-router';
-import { RolesModule } from '../../../../pages/claude-roles/roles-module';
+import { RolePage } from '../../../../features/upms/pages/role-page';
 
 export const Route = createFileRoute('/_authed/system/roles/')({
-  component: RolesModule,
+  beforeLoad: requireAuth({ permission: 'iam:role:list' }),
+  component: RolePage,
 });

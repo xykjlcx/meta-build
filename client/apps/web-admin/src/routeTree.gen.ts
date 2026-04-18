@@ -20,9 +20,7 @@ import { Route as AuthedSystemMenusRouteImport } from './routes/_authed/system/m
 import { Route as AuthedSystemMembersRouteImport } from './routes/_authed/system/members'
 import { Route as AuthedSettingsWechatBindRouteImport } from './routes/_authed/settings/wechat-bind'
 import { Route as AuthedNoticesIdRouteImport } from './routes/_authed/notices/$id'
-import { Route as AuthedSystemUsersIndexRouteImport } from './routes/_authed/system/users/index'
 import { Route as AuthedSystemRolesIndexRouteImport } from './routes/_authed/system/roles/index'
-import { Route as AuthedSystemDeptsIndexRouteImport } from './routes/_authed/system/depts/index'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -79,19 +77,9 @@ const AuthedNoticesIdRoute = AuthedNoticesIdRouteImport.update({
   path: '/notices/$id',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedSystemUsersIndexRoute = AuthedSystemUsersIndexRouteImport.update({
-  id: '/system/users/',
-  path: '/system/users/',
-  getParentRoute: () => AuthedRoute,
-} as any)
 const AuthedSystemRolesIndexRoute = AuthedSystemRolesIndexRouteImport.update({
   id: '/system/roles/',
   path: '/system/roles/',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedSystemDeptsIndexRoute = AuthedSystemDeptsIndexRouteImport.update({
-  id: '/system/depts/',
-  path: '/system/depts/',
   getParentRoute: () => AuthedRoute,
 } as any)
 
@@ -106,9 +94,7 @@ export interface FileRoutesByFullPath {
   '/system/menus': typeof AuthedSystemMenusRoute
   '/notices/': typeof AuthedNoticesIndexRoute
   '/settings/': typeof AuthedSettingsIndexRoute
-  '/system/depts/': typeof AuthedSystemDeptsIndexRoute
   '/system/roles/': typeof AuthedSystemRolesIndexRoute
-  '/system/users/': typeof AuthedSystemUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -121,9 +107,7 @@ export interface FileRoutesByTo {
   '/system/menus': typeof AuthedSystemMenusRoute
   '/notices': typeof AuthedNoticesIndexRoute
   '/settings': typeof AuthedSettingsIndexRoute
-  '/system/depts': typeof AuthedSystemDeptsIndexRoute
   '/system/roles': typeof AuthedSystemRolesIndexRoute
-  '/system/users': typeof AuthedSystemUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -138,9 +122,7 @@ export interface FileRoutesById {
   '/_authed/system/menus': typeof AuthedSystemMenusRoute
   '/_authed/notices/': typeof AuthedNoticesIndexRoute
   '/_authed/settings/': typeof AuthedSettingsIndexRoute
-  '/_authed/system/depts/': typeof AuthedSystemDeptsIndexRoute
   '/_authed/system/roles/': typeof AuthedSystemRolesIndexRoute
-  '/_authed/system/users/': typeof AuthedSystemUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -155,9 +137,7 @@ export interface FileRouteTypes {
     | '/system/menus'
     | '/notices/'
     | '/settings/'
-    | '/system/depts/'
     | '/system/roles/'
-    | '/system/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -170,9 +150,7 @@ export interface FileRouteTypes {
     | '/system/menus'
     | '/notices'
     | '/settings'
-    | '/system/depts'
     | '/system/roles'
-    | '/system/users'
   id:
     | '__root__'
     | '/'
@@ -186,9 +164,7 @@ export interface FileRouteTypes {
     | '/_authed/system/menus'
     | '/_authed/notices/'
     | '/_authed/settings/'
-    | '/_authed/system/depts/'
     | '/_authed/system/roles/'
-    | '/_authed/system/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -277,25 +253,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedNoticesIdRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/system/users/': {
-      id: '/_authed/system/users/'
-      path: '/system/users'
-      fullPath: '/system/users/'
-      preLoaderRoute: typeof AuthedSystemUsersIndexRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/system/roles/': {
       id: '/_authed/system/roles/'
       path: '/system/roles'
       fullPath: '/system/roles/'
       preLoaderRoute: typeof AuthedSystemRolesIndexRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/system/depts/': {
-      id: '/_authed/system/depts/'
-      path: '/system/depts'
-      fullPath: '/system/depts/'
-      preLoaderRoute: typeof AuthedSystemDeptsIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
   }
@@ -309,9 +271,7 @@ interface AuthedRouteChildren {
   AuthedSystemMenusRoute: typeof AuthedSystemMenusRoute
   AuthedNoticesIndexRoute: typeof AuthedNoticesIndexRoute
   AuthedSettingsIndexRoute: typeof AuthedSettingsIndexRoute
-  AuthedSystemDeptsIndexRoute: typeof AuthedSystemDeptsIndexRoute
   AuthedSystemRolesIndexRoute: typeof AuthedSystemRolesIndexRoute
-  AuthedSystemUsersIndexRoute: typeof AuthedSystemUsersIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -322,9 +282,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSystemMenusRoute: AuthedSystemMenusRoute,
   AuthedNoticesIndexRoute: AuthedNoticesIndexRoute,
   AuthedSettingsIndexRoute: AuthedSettingsIndexRoute,
-  AuthedSystemDeptsIndexRoute: AuthedSystemDeptsIndexRoute,
   AuthedSystemRolesIndexRoute: AuthedSystemRolesIndexRoute,
-  AuthedSystemUsersIndexRoute: AuthedSystemUsersIndexRoute,
 }
 
 const AuthedRouteWithChildren =
