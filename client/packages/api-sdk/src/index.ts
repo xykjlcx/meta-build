@@ -123,6 +123,7 @@ export {
   postUserByIdResetPassword,
   putUserById,
   putUserByIdRole,
+  putUserMePassword,
   useDeleteUserById,
   useGetUser,
   useGetUserById,
@@ -130,7 +131,12 @@ export {
   usePostUserByIdResetPassword,
   usePutUserById,
   usePutUserByIdRole,
+  usePutUserMePassword,
 } from './generated/endpoints/user-controller/user-controller';
+export {
+  getGetAuthMeQueryKey,
+  useGetAuthMe,
+} from './generated/endpoints/auth-controller/auth-controller';
 export type {
   DeptVo,
   GetRoleParams,

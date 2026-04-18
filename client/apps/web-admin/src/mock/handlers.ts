@@ -1366,6 +1366,17 @@ export const handlers = [
     return HttpResponse.json(nextUser, { status: 201 });
   }),
 
+  http.put('/api/v1/users/me/password', async ({ request }) => {
+    const auth = request.headers.get('Authorization');
+    if (!auth) return problemJson(401, 'Unauthorized', '未提供认证凭据');
+    const body = (await request.json()) as { oldPassword?: string; newPassword?: string };
+    // mock：旧密码只要非空就认为正确
+    if (!body.oldPassword) {
+      return problemJson(400, 'Bad Request', '旧密码不能为空');
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+
   http.put('/api/v1/users/:id', async ({ params, request }) => {
     const user = findUser(Number(params.id));
     if (!user) {

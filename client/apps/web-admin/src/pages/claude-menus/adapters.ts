@@ -11,6 +11,7 @@ import {
 } from '@mb/api-sdk';
 import type { MenuCreateCmd, MenuUpdateCmd, MenuVo } from '@mb/api-sdk';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import type { ClaudeIconName } from '../../components/claude-icon';
 import type { MenuFormValue, MenuNode, MenuStatus, MenuType } from './types';
@@ -143,7 +144,8 @@ export interface MenusPageData {
 /** 拉全量菜单树并转换为页面格式 */
 export function useMenusPageData(): MenusPageData {
   const { data, isLoading } = useGetMenu();
-  const menuTree = (data ?? []).map(menuVoToNode);
+  // 重要：用 useMemo 保持引用稳定，否则 parent useEffect([serverTree]) 会死循环
+  const menuTree = useMemo(() => (data ?? []).map(menuVoToNode), [data]);
   return { menuTree, isLoading };
 }
 
