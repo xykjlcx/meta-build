@@ -45,6 +45,9 @@ meta-build = **给 AI 执行的不可动摇的契约**（后端稳定 + 前端�
 | **M3** | 前端 L3 业务组件 + L4 壳层 + L5 路由 + api-sdk | ⚠️ 架构就位 / 下班信号未达成（user 模块骨架未做，详见 [frontend-gap-analysis.md](docs/handoff/frontend-gap-analysis.md)） |
 | **M4** | 后端底座 + 8 平台模块 + 契约驱动 | ⚠️ 后端已完成 / 前后端联调下班信号未达成（8 平台模块前端 0 页面） |
 | **M5** | canonical reference（business-notice） | ✅ 已完成（canonical reference + SSE + 4 通知渠道 + UI 打磨；order/approval 未启动） |
+| **Plan A** | Claude Design 对齐 · 基础设施（claude-warm style + 3 claude-* preset + HeaderTab） | 🔄 进行中 |
+| Plan B | IAM 3 页重写 + Mock 重组（成员与部门 / 角色 / 菜单） | ⏸ 待开始 |
+| Plan C | 通用页面（Dashboard / Auth / Profile / 错误页） | ⏸ 待开始 |
 | M6 | 验证层完整版 + 主题样本库 | ⏸ 待开始 |
 | M7 | 开源准备 | ⏸ 待开始 |
 
@@ -138,7 +141,7 @@ mb-common → mb-schema → mb-infra → mb-platform → mb-business → mb-admi
 | i18n | react-i18next + i18next（zh-CN 默认 + en-US，全量加载） |
 | HTTP 客户端 | `@mb/api-sdk`（原生 fetch + 4 拦截器，M5 切 OpenAPI 生成） |
 | 测试 | Vitest（274 tests：L2 197 + L3 55 + api-sdk 22）+ Storybook 8 + Playwright 19 E2E |
-| 代码质量 | Biome + Stylelint + dependency-cruiser（7 条规则） |
+| 代码质量 | Biome + Stylelint + dependency-cruiser（9 条规则） |
 
 ---
 
@@ -317,12 +320,12 @@ cd client && pnpm -F @mb/api-sdk test                     # api-sdk 测试（19 
 cd client && pnpm build                                   # 生产构建
 cd client && pnpm check:types                             # TypeScript 类型检查（全包）
 cd client && pnpm test                                    # 单元测试
-cd client && pnpm check:theme                             # 主题完整性（3 × 54 token）
+cd client && pnpm check:theme                             # 主题完整性（3 style × 2 mode × 70 token）
 cd client && pnpm check:i18n                              # i18n 双语 key 一致性
 cd client && pnpm check:business-words                    # L3 业务词汇扫描
 cd client && pnpm lint                                    # Biome 代码检查
 cd client && pnpm lint:css                                # Stylelint CSS 检查
-cd client && pnpm check:deps                              # 依赖方向检查（7 条规则）
+cd client && pnpm check:deps                              # 依赖方向检查（9 条规则）
 cd client && pnpm check:env                               # 环境变量 .env.example 一致性
 
 # === shadcn CLI（必须带 -c 指向 L2 包）===
