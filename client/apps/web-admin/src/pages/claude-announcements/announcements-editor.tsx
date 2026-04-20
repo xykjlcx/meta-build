@@ -1,7 +1,7 @@
 // 公告编辑器 — 从 prototype announcements_editor.jsx AnnouncementEditor 1:1 移植
 // 全屏覆盖层，包含 markdown 编辑 + inspector 面板
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ClaudeIcon as Icon } from '../../components/claude-icon';
 import type { ClaudeIconName } from '../../components/claude-icon';
@@ -184,6 +184,15 @@ export function AnnouncementEditor({ seed, onCancel, onSaveDraft, onPublish }: P
 
   const previewHtml = useMemo(() => renderMarkdown(content), [content]);
 
+  // Esc 关闭（编辑器挂在 body，全局键监听不影响其他组件）
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onCancel]);
+
   const insertMd = (before: string, after = '', placeholder = '') => {
     const ta = textareaRef.current;
     if (!ta) return;
@@ -239,8 +248,18 @@ export function AnnouncementEditor({ seed, onCancel, onSaveDraft, onPublish }: P
 
   const catInfo = getCategory(category);
 
-  return (
+  return createPortal(
     <div className="editor-overlay">
+      {/* Floating close button — 无论父级 stacking context 如何都始终可见 */}
+      <button
+        type="button"
+        className="editor-close-fab"
+        onClick={onCancel}
+        aria-label="关闭"
+        title="关闭 (Esc)"
+      >
+        <Icon name="x" size={16} />
+      </button>
       {/* Top bar */}
       <div className="editor-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -744,6 +763,7 @@ export function AnnouncementEditor({ seed, onCancel, onSaveDraft, onPublish }: P
           onClose={() => setShowAudiencePicker(false)}
         />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

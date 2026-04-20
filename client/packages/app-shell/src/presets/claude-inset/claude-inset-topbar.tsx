@@ -102,11 +102,7 @@ export function ClaudeInsetTopbar({
               className={`topbar__tab${active ? ' topbar__tab--active' : ''}`}
               onClick={() => onModuleChange(mod.id)}
             >
-              <ClaudeIcon
-                name={tabIcon}
-                size={13}
-                style={{ marginRight: 4, verticalAlign: -2 }}
-              />
+              <ClaudeIcon name={tabIcon} size={13} />
               {mod.name}
             </button>
           );

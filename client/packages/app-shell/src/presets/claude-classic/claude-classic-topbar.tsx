@@ -104,11 +104,7 @@ export function ClaudeClassicTopbar({
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
               className={'topbar__tab' + (active ? ' topbar__tab--active' : '')}
             >
-              <ClaudeIcon
-                name={getTabIcon(m, idx)}
-                size={13}
-                style={{ marginRight: 4, verticalAlign: -2 }}
-              />
+              <ClaudeIcon name={getTabIcon(m, idx)} size={13} />
               {m.name}
             </button>
           );

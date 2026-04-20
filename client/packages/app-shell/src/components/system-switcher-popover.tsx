@@ -25,12 +25,12 @@ import { useTranslation } from 'react-i18next';
 import type { SystemItem } from '../layouts/types';
 
 /**
- * 九宫格"系统级切换"Popover（Google Apps / O365 App Launcher 视觉语言）。
+ * 九宫格"系统级切换"Popover（飞书 App Launcher 视觉语言）。
  *
  * - 数据由 L5（web-admin）硬编码注入（Q9：v1 前端静态）
- * - 当前系统高亮（`current: true`）
- * - 未上线系统 `disabled` 置灰，Tooltip 显示"敬请期待"
- * - Lucide 图标按 `icon` 字段映射，未命中 fallback 为 LayoutGrid
+ * - 每个系统渲染为"彩色圆角方块 + 白色 Lucide 图标 + 文字标签"，参考飞书九宫格
+ * - 当前系统高亮底色（轻微描边）
+ * - 未上线系统整块变灰（不改颜色仅降透明度），Tooltip 显示"敬请期待"
  */
 const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
   'layout-dashboard': LayoutDashboard,
@@ -42,6 +42,19 @@ const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
   'git-branch': GitBranch,
   'message-square': MessageSquare,
   'more-horizontal': MoreHorizontal,
+};
+
+/** 每个系统的主题色（飞书风格，按 key 硬编码） */
+const COLOR_MAP: Record<string, string> = {
+  admin: 'from-sky-500 to-blue-600',
+  finance: 'from-amber-400 to-orange-500',
+  crm: 'from-violet-500 to-purple-600',
+  logistics: 'from-emerald-400 to-green-600',
+  analytics: 'from-cyan-400 to-teal-500',
+  knowledge: 'from-indigo-400 to-indigo-600',
+  workflow: 'from-rose-400 to-pink-500',
+  messaging: 'from-blue-400 to-sky-500',
+  more: 'from-slate-400 to-slate-500',
 };
 
 export interface SystemSwitcherPopoverProps {
@@ -61,26 +74,44 @@ export function SystemSwitcherPopover({ systems }: SystemSwitcherPopoverProps) {
           <LayoutGrid className="h-4 w-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-2">
+      <PopoverContent align="end" className="w-80 p-3">
         <div className="grid grid-cols-3 gap-1">
           {systems.map((s) => {
             const Icon = ICON_MAP[s.icon] ?? LayoutGrid;
+            const gradient = COLOR_MAP[s.key] ?? 'from-slate-400 to-slate-500';
             const tile = (
               <button
                 type="button"
                 disabled={s.disabled}
                 className={cn(
-                  'w-full flex flex-col items-center justify-center gap-1 p-3 rounded-md text-xs',
-                  'transition-colors',
-                  s.current && 'bg-accent text-accent-foreground',
-                  !s.current && !s.disabled && 'hover:bg-accent/60',
-                  s.disabled && 'opacity-40 cursor-not-allowed',
+                  'group relative w-full flex flex-col items-center justify-center gap-2 p-3 rounded-lg text-xs',
+                  'transition-all duration-150',
+                  !s.disabled && 'hover:bg-accent/50',
+                  s.current && 'bg-accent/40',
+                  s.disabled && 'cursor-not-allowed',
                 )}
               >
-                <Icon className="h-5 w-5" />
+                <span
+                  className={cn(
+                    'flex size-11 items-center justify-center rounded-[12px] shadow-sm',
+                    'bg-gradient-to-br text-white',
+                    gradient,
+                    s.disabled && 'opacity-50 grayscale-[30%]',
+                    !s.disabled && 'group-hover:scale-105 transition-transform duration-150',
+                  )}
+                >
+                  <Icon className="size-5" />
+                </span>
                 {/* labelKey 来自 L5 注入的 SystemItem（string），t() 类型窄化到 shell namespace 字面量，
                     运行时仍按 key 查表，因此用 `as never` 旁路类型检查 */}
-                <span>{t(s.labelKey as never)}</span>
+                <span
+                  className={cn(
+                    'text-foreground/80 font-medium leading-tight',
+                    s.disabled && 'text-muted-foreground/70',
+                  )}
+                >
+                  {t(s.labelKey as never)}
+                </span>
               </button>
             );
             if (s.disabled) {
@@ -90,7 +121,7 @@ export function SystemSwitcherPopover({ systems }: SystemSwitcherPopoverProps) {
                   <TooltipTrigger asChild>
                     <span className="block">{tile}</span>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent side="top">
                     {t('system.comingSoon', { defaultValue: '敬请期待' })}
                   </TooltipContent>
                 </Tooltip>
@@ -99,9 +130,6 @@ export function SystemSwitcherPopover({ systems }: SystemSwitcherPopoverProps) {
             return <div key={s.key}>{tile}</div>;
           })}
         </div>
-        <p className="text-xs text-muted-foreground text-center mt-2">
-          {t('system.placeholder', { defaultValue: '更多系统即将推出' })}
-        </p>
       </PopoverContent>
     </Popover>
   );

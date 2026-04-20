@@ -65,11 +65,16 @@ body,
 }
 .topbar__tabs {
   display: flex; gap: 2px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
   background: var(--bg-sunken);
   padding: 3px;
   border-radius: 10px;
 }
 .topbar__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 6px 12px;
   border-radius: 7px;
   font-size: 13px;
@@ -77,8 +82,11 @@ body,
   color: var(--fg-muted);
   background: transparent;
   border: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all var(--dur-fast) var(--ease-out);
 }
+.topbar__tab svg { flex-shrink: 0; }
 .topbar__tab--active {
   background: var(--surface);
   color: var(--fg);
