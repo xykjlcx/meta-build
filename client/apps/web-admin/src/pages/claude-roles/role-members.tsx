@@ -1,24 +1,34 @@
-// RoleMembers —— 从 prototype roles.jsx 375~443 行 1:1 移植
+// RoleMembers —— 真实 API 驱动：GET /roles/:id/members + PUT /users/:id/roles
 
 import { useState } from 'react';
 import { ClaudeIcon as Icon } from '../../components/claude-icon';
 import type { STRINGS } from '../../data/claude-demo-data';
+import { useRemoveMemberFromRole, useRoleMembers } from './adapters';
 import { AssignMemberDialog } from './assign-member-dialog';
-import type { Lang, Member, Role } from './types';
+import type { Lang, Role } from './types';
 
 interface RoleMembersProps {
   role: Role;
-  members: Member[];
   lang: Lang;
   t: typeof STRINGS.zh;
 }
 
-export function RoleMembers({ role, members, lang, t }: RoleMembersProps) {
+export function RoleMembers({ role, lang, t }: RoleMembersProps) {
   const [query, setQuery] = useState('');
   const [showAssign, setShowAssign] = useState(false);
+  const { members, isLoading } = useRoleMembers(role.id);
+  const removeMut = useRemoveMemberFromRole();
+
   const filtered = members.filter(
     (m) => !query || (m.name_zh + m.name_en + m.email).toLowerCase().includes(query.toLowerCase()),
   );
+
+  const handleRemove = (userId: number) => {
+    if (!window.confirm(lang === 'zh' ? '确认移除该成员的角色分配?' : 'Remove role from this user?')) {
+      return;
+    }
+    removeMut.mutate({ roleId: role.id, userId });
+  };
 
   return (
     <div className="card" style={{ padding: 0 }}>
@@ -55,70 +65,81 @@ export function RoleMembers({ role, members, lang, t }: RoleMembersProps) {
             <th>{lang === 'zh' ? '成员' : 'Member'}</th>
             <th>{lang === 'zh' ? '部门' : 'Department'}</th>
             <th>{lang === 'zh' ? '邮箱' : 'Email'}</th>
-            <th>{lang === 'zh' ? '分配来源' : 'Source'}</th>
-            <th>{lang === 'zh' ? '分配时间' : 'Assigned at'}</th>
+            <th>{lang === 'zh' ? '工号' : 'Employee #'}</th>
             <th style={{ textAlign: 'right' }}>{lang === 'zh' ? '操作' : 'Actions'}</th>
           </tr>
         </thead>
         <tbody>
-          {filtered.map((m, idx) => (
-            <tr key={m.id}>
-              <td>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div className="avatar avatar--sm" style={{ background: m.color }}>
-                    {m.initials}
-                  </div>
-                  <span style={{ fontWeight: 500 }}>
-                    {lang === 'zh' ? m.name_zh : m.name_en}
-                  </span>
-                </div>
-              </td>
-              <td style={{ fontSize: 12, color: 'var(--fg-muted)' }}>
-                {lang === 'zh' ? m.dept_zh : m.dept_en}
-              </td>
-              <td
-                style={{
-                  fontSize: 12,
-                  color: 'var(--fg-muted)',
-                  fontFamily: 'var(--font-mono)',
-                }}
-              >
-                {m.email}
-              </td>
-              <td>
-                {idx % 3 === 0 ? (
-                  <span className="badge badge--info">
-                    <Icon name="org" size={9} /> {lang === 'zh' ? '部门继承' : 'Department'}
-                  </span>
-                ) : idx % 3 === 1 ? (
-                  <span className="badge badge--brand">
-                    <Icon name="users" size={9} /> {lang === 'zh' ? '用户组' : 'Group'}
-                  </span>
-                ) : (
-                  <span className="badge">
-                    <Icon name="user_plus" size={9} /> {lang === 'zh' ? '直接分配' : 'Direct'}
-                  </span>
-                )}
-              </td>
-              <td style={{ fontSize: 12, color: 'var(--fg-muted)' }}>2026-03-{10 + idx}</td>
-              <td style={{ textAlign: 'right' }}>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  style={{ color: 'var(--danger)' }}
-                >
-                  <Icon name="x" size={11} /> {t.remove_member}
-                </button>
-              </td>
-            </tr>
-          ))}
-          {filtered.length === 0 && (
+          {isLoading && (
             <tr>
               <td
-                colSpan={6}
+                colSpan={5}
                 style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}
               >
-                {lang === 'zh' ? '未找到匹配成员' : 'No members match'}
+                {lang === 'zh' ? '加载中…' : 'Loading…'}
+              </td>
+            </tr>
+          )}
+          {!isLoading &&
+            filtered.map((m) => (
+              <tr key={m.id}>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className="avatar avatar--sm" style={{ background: m.color }}>
+                      {m.initials}
+                    </div>
+                    <span style={{ fontWeight: 500 }}>
+                      {lang === 'zh' ? m.name_zh : m.name_en}
+                    </span>
+                  </div>
+                </td>
+                <td style={{ fontSize: 12, color: 'var(--fg-muted)' }}>
+                  {lang === 'zh' ? m.dept_zh : m.dept_en}
+                </td>
+                <td
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--fg-muted)',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  {m.email || '—'}
+                </td>
+                <td
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--fg-muted)',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  {m.employee_no}
+                </td>
+                <td style={{ textAlign: 'right' }}>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    style={{ color: 'var(--danger)' }}
+                    onClick={() => handleRemove(m.id)}
+                    disabled={removeMut.isPending}
+                  >
+                    <Icon name="x" size={11} /> {t.remove_member}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          {!isLoading && filtered.length === 0 && (
+            <tr>
+              <td
+                colSpan={5}
+                style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}
+              >
+                {query
+                  ? lang === 'zh'
+                    ? '未找到匹配成员'
+                    : 'No members match'
+                  : lang === 'zh'
+                    ? '尚未分配成员，点击右上角添加'
+                    : 'No members assigned yet'}
               </td>
             </tr>
           )}

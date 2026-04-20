@@ -1,10 +1,11 @@
 // PermissionMatrix + TriCheckbox —— 从 prototype roles.jsx 767~944 行 1:1 移植
 // className / inline style 严格保留
+// 数据源：真实菜单派生的 PermModule[]（由父组件 via `catalog` prop 注入）
 
 import { useState } from 'react';
 import { ClaudeIcon as Icon } from '../../components/claude-icon';
-import { ACTION_LABELS, PERM_CATALOG, STRINGS } from '../../data/claude-demo-data';
-import { countGranted, countTotalActions, expandGrant, findFeature } from './helpers';
+import type { STRINGS } from '../../data/claude-demo-data';
+import { actionLabel, countGranted, countTotalActions, expandGrant, findFeature } from './helpers';
 import type { Lang, PermFeature, PermModule, RoleGrants, TriState } from './types';
 
 interface TriCheckboxProps {
@@ -28,6 +29,7 @@ export function TriCheckbox({ state, onClick, disabled }: TriCheckboxProps) {
 }
 
 interface PermissionMatrixProps {
+  catalog: PermModule[];
   grants: RoleGrants;
   setGrants?: (g: RoleGrants) => void;
   lang: Lang;
@@ -35,8 +37,15 @@ interface PermissionMatrixProps {
   readOnly?: boolean;
 }
 
-export function PermissionMatrix({ grants, setGrants, lang, t, readOnly }: PermissionMatrixProps) {
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(PERM_CATALOG.map((m) => m.id)));
+export function PermissionMatrix({
+  catalog,
+  grants,
+  setGrants,
+  lang,
+  t,
+  readOnly,
+}: PermissionMatrixProps) {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(catalog.map((m) => m.id)));
   const [query, setQuery] = useState('');
 
   const toggleModule = (id: string) => {
@@ -44,24 +53,24 @@ export function PermissionMatrix({ grants, setGrants, lang, t, readOnly }: Permi
     s.has(id) ? s.delete(id) : s.add(id);
     setExpanded(s);
   };
-  const expandAll = () => setExpanded(new Set(PERM_CATALOG.map((m) => m.id)));
+  const expandAll = () => setExpanded(new Set(catalog.map((m) => m.id)));
   const collapseAll = () => setExpanded(new Set());
 
-  const totalActions = countTotalActions();
-  const granted = countGranted(grants);
+  const totalActions = countTotalActions(catalog);
+  const granted = countGranted(grants, catalog);
 
   const q = query.toLowerCase();
   const isMatch = (f: PermFeature, m: PermModule) =>
     !q || (f.name_zh + f.name_en + m.name_zh + m.name_en).toLowerCase().includes(q);
 
-  const getFeatActions = (featureId: string) => expandGrant(featureId, grants[featureId]);
+  const getFeatActions = (featureId: string) => expandGrant(featureId, grants[featureId], catalog);
   const setFeatActions = (featureId: string, actions: string[]) => {
     if (readOnly || !setGrants) return;
     const next: RoleGrants = { ...grants };
     if (!actions.length) {
       delete next[featureId];
     } else {
-      const feat = findFeature(featureId);
+      const feat = findFeature(featureId, catalog);
       next[featureId] = feat && actions.length === feat.actions.length ? ['*'] : actions;
     }
     setGrants(next);
@@ -142,7 +151,7 @@ export function PermissionMatrix({ grants, setGrants, lang, t, readOnly }: Permi
                 className="btn btn--secondary btn--sm"
                 onClick={() => {
                   const all: RoleGrants = {};
-                  for (const m of PERM_CATALOG) for (const f of m.children) all[f.id] = ['*'];
+                  for (const m of catalog) for (const f of m.children) all[f.id] = ['*'];
                   setGrants?.(all);
                 }}
               >
@@ -154,7 +163,7 @@ export function PermissionMatrix({ grants, setGrants, lang, t, readOnly }: Permi
       </div>
 
       <div className="perm-matrix">
-        {PERM_CATALOG.map((m) => {
+        {catalog.map((m) => {
           const visible = m.children.filter((f) => isMatch(f, m));
           if (!visible.length) return null;
           const ms = moduleState(m);
@@ -256,7 +265,7 @@ export function PermissionMatrix({ grants, setGrants, lang, t, readOnly }: Permi
                                       }}
                                     >
                                       {on && <Icon name="check" size={10} />}
-                                      {ACTION_LABELS[lang][a as keyof typeof ACTION_LABELS.zh] || a}
+                                      {actionLabel(a, lang)}
                                     </button>
                                   );
                                 })}

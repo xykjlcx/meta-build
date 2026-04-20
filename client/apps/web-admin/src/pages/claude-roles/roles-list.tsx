@@ -5,10 +5,11 @@ import { useState } from 'react';
 import { ClaudeIcon as Icon } from '../../components/claude-icon';
 import { STRINGS } from '../../data/claude-demo-data';
 import { countGranted, countTotalActions, membersForRole } from './helpers';
-import type { Lang, Role, RoleGrants } from './types';
+import type { Lang, PermModule, Role, RoleGrants } from './types';
 
 interface RoleListProps {
   roles: Role[];
+  catalog: PermModule[];
   grants: Record<number, RoleGrants>;
   lang: Lang;
   t: typeof STRINGS.zh;
@@ -17,7 +18,7 @@ interface RoleListProps {
   onEdit: (id: number) => void;
 }
 
-export function RoleList({ roles, grants, lang, t, onOpen, onCreate, onEdit }: RoleListProps) {
+export function RoleList({ roles, catalog, grants, lang, t, onOpen, onCreate, onEdit }: RoleListProps) {
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'builtin' | 'custom'>('all');
 
@@ -30,7 +31,7 @@ export function RoleList({ roles, grants, lang, t, onOpen, onCreate, onEdit }: R
   });
 
   const totalAssigned = roles.reduce((s, r) => s + r.assigned, 0);
-  const totalPerms = countTotalActions();
+  const totalPerms = countTotalActions(catalog);
 
   return (
     <div className="page page-enter">
@@ -134,8 +135,8 @@ export function RoleList({ roles, grants, lang, t, onOpen, onCreate, onEdit }: R
       {/* Grid of role cards */}
       <div className="grid grid-3">
         {filtered.map((r) => {
-          const granted = countGranted(grants[r.id] || {});
-          const pct = Math.round((granted / totalPerms) * 100);
+          const granted = countGranted(grants[r.id] || {}, catalog);
+          const pct = totalPerms === 0 ? 0 : Math.round((granted / totalPerms) * 100);
           return (
             <div
               key={r.id}

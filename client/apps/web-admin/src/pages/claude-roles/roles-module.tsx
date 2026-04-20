@@ -27,11 +27,11 @@ export function RolesModule() {
   const [currentId, setCurrentId] = useState<number | null>(null);
 
   // === 真实 API 数据 ===
-  const { roles, menuCodeMap, isLoading } = useRolesPageData();
+  const { roles, catalog, menuCodeMap, isLoading } = useRolesPageData();
 
   // 当前角色的 grants（懒加载，view 不是 list 时才真正加载）
   const activeId = view !== 'list' ? currentId : null;
-  const { grants: currentGrants } = useRoleGrants(activeId, menuCodeMap);
+  const { grants: currentGrants } = useRoleGrants(activeId, menuCodeMap, catalog);
 
   // mutations
   const createRole = useCreateRole();
@@ -69,6 +69,7 @@ export function RolesModule() {
     return (
       <RoleDetail
         role={role}
+        catalog={catalog}
         grants={activeGrants}
         lang={lang}
         t={t}
@@ -112,6 +113,7 @@ export function RolesModule() {
     return (
       <RoleWizard
         role={role}
+        catalog={catalog}
         grants={initGrants}
         allRoles={roles}
         allGrants={grantsMap}
@@ -122,7 +124,7 @@ export function RolesModule() {
           setView(view === 'edit' ? 'detail' : 'list');
         }}
         onSave={async (data, newGrants) => {
-          const menuIds = grantsToMenuIds(newGrants, menuCodeMap);
+          const menuIds = grantsToMenuIds(newGrants, menuCodeMap, catalog);
           if (view === 'edit' && currentId != null) {
             try {
               await updateRole.mutateAsync(currentId, data, menuIds);
@@ -134,7 +136,7 @@ export function RolesModule() {
           } else {
             try {
               const created = await createRole.mutateAsync(
-                { ...data, perms: countGranted(newGrants), assigned: 0 },
+                { ...data, perms: countGranted(newGrants, catalog), assigned: 0 },
                 menuIds,
               );
               setDraftGrants(null);
@@ -152,6 +154,7 @@ export function RolesModule() {
   return (
     <RoleList
       roles={roles}
+      catalog={catalog}
       grants={grantsMap}
       lang={lang}
       t={t}

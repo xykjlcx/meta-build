@@ -1,9 +1,15 @@
-// AssignMemberDialog —— 从 prototype roles.jsx 445~547 行 1:1 移植
+// AssignMemberDialog —— 真实 API 驱动
+//   - 成员列表来自 useGetUser
+//   - "确认分配"批量调用 PUT /users/:id/roles，保留既有角色 + 追加当前角色
+//   - 成功后 invalidate role-members 查询，RoleMembers 自动刷新
 
-import { useState } from 'react';
+import { useGetUser } from '@mb/api-sdk';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { toast } from 'sonner';
 import { ClaudeIcon as Icon } from '../../components/claude-icon';
-import { DEPARTMENTS, GROUPS, MEMBERS, STRINGS } from '../../data/claude-demo-data';
+import type { STRINGS } from '../../data/claude-demo-data';
+import { useAssignMembersToRole, useRoleMembers, userVoToMember } from './adapters';
 import type { Lang, Role } from './types';
 
 interface AssignMemberDialogProps {
@@ -14,13 +20,42 @@ interface AssignMemberDialogProps {
 }
 
 export function AssignMemberDialog({ role, lang, t, onClose }: AssignMemberDialogProps) {
-  const [tab, setTab] = useState<'members' | 'depts' | 'groups'>('members');
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<Set<number>>(new Set());
 
-  const toggle = (id: string) => {
+  const { data: userPage, isLoading } = useGetUser({ page: 1, size: 200 });
+  // 已分配的成员，用来灰化 / 标记"已分配"（走与 RoleMembers 共享的 queryKey，关闭后列表自动刷新）
+  const { memberIds: assignedIds } = useRoleMembers(role.id);
+
+  const assignMut = useAssignMembersToRole();
+
+  const members = useMemo(
+    () => (userPage?.content ?? []).map((u) => userVoToMember(u)),
+    [userPage],
+  );
+
+  const filtered = members.filter((m) => {
+    if (!query) return true;
+    const q = query.toLowerCase();
+    return (m.name_zh + m.name_en + m.email).toLowerCase().includes(q);
+  });
+
+  const toggle = (id: number) => {
+    if (assignedIds.has(id)) return; // 已分配的不可再选
     const s = new Set(selected);
     s.has(id) ? s.delete(id) : s.add(id);
     setSelected(s);
+  };
+
+  const handleConfirm = async () => {
+    if (selected.size === 0) return;
+    try {
+      await assignMut.mutateAsync({ roleId: role.id, userIds: Array.from(selected) });
+      toast.success(lang === 'zh' ? `已分配 ${selected.size} 人` : `Assigned ${selected.size} members`);
+      onClose();
+    } catch {
+      toast.error(lang === 'zh' ? '分配失败，请重试' : 'Assign failed, please retry');
+    }
   };
 
   return createPortal(
@@ -43,112 +78,68 @@ export function AssignMemberDialog({ role, lang, t, onClose }: AssignMemberDialo
                 : `Grant "${role.name_en}" role to:`}
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn--ghost btn--icon btn--sm"
-            onClick={onClose}
-          >
+          <button type="button" className="btn btn--ghost btn--icon btn--sm" onClick={onClose}>
             <Icon name="x" size={14} />
           </button>
         </header>
-        <div style={{ padding: '10px 20px 0', borderBottom: '1px solid var(--border)' }}>
-          <div className="tabs" style={{ marginBottom: 0 }}>
-            {[
-              { id: 'members' as const, zh: '成员', en: 'Members', icon: 'user_plus' },
-              { id: 'depts' as const, zh: '部门', en: 'Departments', icon: 'org' },
-              { id: 'groups' as const, zh: '用户组', en: 'Groups', icon: 'users' },
-            ].map((tb) => (
-              <button
-                key={tb.id}
-                type="button"
-                className={'tabs__btn' + (tab === tb.id ? ' tabs__btn--active' : '')}
-                onClick={() => setTab(tb.id)}
-              >
-                <Icon name={tb.icon as never} size={12} /> {lang === 'zh' ? tb.zh : tb.en}
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="fdrawer__body">
           <div className="input-wrap" style={{ marginBottom: 12 }}>
             <Icon name="search" />
             <input
               className="input input--with-icon"
-              placeholder={lang === 'zh' ? '搜索…' : 'Search…'}
+              placeholder={lang === 'zh' ? '搜索成员姓名 / 邮箱' : 'Search name / email'}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          {tab === 'members' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {MEMBERS.map((m) => (
-                <label key={m.id} className="pick-row" onClick={() => toggle('m-' + m.id)}>
-                  <div
-                    className={
-                      'checkbox' + (selected.has('m-' + m.id) ? ' checkbox--checked' : '')
-                    }
-                  >
-                    {selected.has('m-' + m.id) && <Icon name="check" size={11} />}
-                  </div>
-                  <div className="avatar avatar--sm" style={{ background: m.color }}>
-                    {m.initials}
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 500, fontSize: 13 }}>
-                      {lang === 'zh' ? m.name_zh : m.name_en}
-                    </div>
-                    <div style={{ fontSize: 11, color: 'var(--fg-subtle)' }}>
-                      {lang === 'zh' ? m.dept_zh : m.dept_en} · {m.email}
-                    </div>
-                  </div>
-                </label>
-              ))}
+          {isLoading && (
+            <div style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}>
+              {lang === 'zh' ? '加载中…' : 'Loading…'}
             </div>
           )}
-          {tab === 'depts' && (
+          {!isLoading && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {DEPARTMENTS.map((d) => (
-                <label key={d.id} className="pick-row" onClick={() => toggle('d-' + d.id)}>
-                  <div
-                    className={
-                      'checkbox' + (selected.has('d-' + d.id) ? ' checkbox--checked' : '')
-                    }
+              {filtered.map((m) => {
+                const isAssigned = assignedIds.has(m.id);
+                const isChecked = selected.has(m.id);
+                return (
+                  <label
+                    key={m.id}
+                    className="pick-row"
+                    onClick={() => toggle(m.id)}
+                    style={isAssigned ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
                   >
-                    {selected.has('d-' + d.id) && <Icon name="check" size={11} />}
-                  </div>
-                  <Icon name="org" size={14} style={{ color: 'var(--brand)' }} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 500, fontSize: 13 }}>
-                      {lang === 'zh' ? d.name_zh : d.name_en}
+                    <div
+                      className={
+                        'checkbox' + ((isChecked || isAssigned) ? ' checkbox--checked' : '')
+                      }
+                    >
+                      {(isChecked || isAssigned) && <Icon name="check" size={11} />}
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--fg-subtle)' }}>
-                      {d.count} {lang === 'zh' ? '人' : 'members'}
+                    <div className="avatar avatar--sm" style={{ background: m.color }}>
+                      {m.initials}
                     </div>
-                  </div>
-                </label>
-              ))}
-            </div>
-          )}
-          {tab === 'groups' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {GROUPS.map((g) => (
-                <label key={g.id} className="pick-row" onClick={() => toggle('g-' + g.id)}>
-                  <div
-                    className={
-                      'checkbox' + (selected.has('g-' + g.id) ? ' checkbox--checked' : '')
-                    }
-                  >
-                    {selected.has('g-' + g.id) && <Icon name="check" size={11} />}
-                  </div>
-                  <Icon name="users" size={14} style={{ color: 'var(--brand)' }} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 500, fontSize: 13 }}>
-                      {lang === 'zh' ? g.name_zh : g.name_en}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 500, fontSize: 13 }}>
+                        {lang === 'zh' ? m.name_zh : m.name_en}
+                      </div>
+                      <div style={{ fontSize: 11, color: 'var(--fg-subtle)' }}>
+                        {m.email || '—'}
+                      </div>
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--fg-subtle)' }}>
-                      {g.count} {lang === 'zh' ? '成员' : 'members'}
-                    </div>
-                  </div>
-                </label>
-              ))}
+                    {isAssigned && (
+                      <span className="badge badge--info" style={{ fontSize: 10 }}>
+                        {lang === 'zh' ? '已分配' : 'Assigned'}
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
+              {filtered.length === 0 && (
+                <div style={{ padding: 40, textAlign: 'center', color: 'var(--fg-subtle)' }}>
+                  {lang === 'zh' ? '未找到匹配成员' : 'No members match'}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -162,10 +153,16 @@ export function AssignMemberDialog({ role, lang, t, onClose }: AssignMemberDialo
           <button
             type="button"
             className="btn btn--primary"
-            onClick={onClose}
-            disabled={selected.size === 0}
+            onClick={handleConfirm}
+            disabled={selected.size === 0 || assignMut.isPending}
           >
-            {lang === 'zh' ? '确认分配' : 'Assign'}
+            {assignMut.isPending
+              ? lang === 'zh'
+                ? '分配中…'
+                : 'Assigning…'
+              : lang === 'zh'
+                ? '确认分配'
+                : 'Assign'}
           </button>
         </footer>
       </aside>

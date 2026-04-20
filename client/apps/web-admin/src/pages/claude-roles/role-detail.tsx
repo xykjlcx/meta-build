@@ -8,10 +8,11 @@ import { RoleAudit } from './role-audit';
 import { RoleMembers } from './role-members';
 import { RoleOverview } from './role-overview';
 import { PermissionMatrix } from './role-perm-matrix';
-import type { DetailTab, Lang, Role, RoleGrants } from './types';
+import type { DetailTab, Lang, PermModule, Role, RoleGrants } from './types';
 
 interface RoleDetailProps {
   role: Role;
+  catalog: PermModule[];
   grants: RoleGrants;
   lang: Lang;
   t: typeof STRINGS.zh;
@@ -23,6 +24,7 @@ interface RoleDetailProps {
 
 export function RoleDetail({
   role,
+  catalog,
   grants,
   lang,
   t,
@@ -32,8 +34,8 @@ export function RoleDetail({
   onDuplicate,
 }: RoleDetailProps) {
   const [tab, setTab] = useState<DetailTab>('overview');
-  const granted = countGranted(grants);
-  const totalPerms = countTotalActions();
+  const granted = countGranted(grants, catalog);
+  const totalPerms = countTotalActions(catalog);
   const members = membersForRole(role.id);
 
   const tabs: { id: DetailTab; label: string; icon: 'home' | 'key' | 'users' | 'activity' }[] = [
@@ -136,6 +138,7 @@ export function RoleDetail({
       {tab === 'overview' && (
         <RoleOverview
           role={role}
+          catalog={catalog}
           grants={grants}
           lang={lang}
           t={t}
@@ -143,8 +146,10 @@ export function RoleDetail({
           onEdit={onEdit}
         />
       )}
-      {tab === 'perms' && <PermissionMatrix grants={grants} lang={lang} t={t} readOnly />}
-      {tab === 'members' && <RoleMembers role={role} members={members} lang={lang} t={t} />}
+      {tab === 'perms' && (
+        <PermissionMatrix catalog={catalog} grants={grants} lang={lang} t={t} readOnly />
+      )}
+      {tab === 'members' && <RoleMembers role={role} lang={lang} t={t} />}
       {tab === 'activity' && <RoleAudit role={role} lang={lang} t={t} />}
     </div>
   );

@@ -1,12 +1,13 @@
 // RoleOverview —— 从 prototype roles.jsx 290~373 行 1:1 移植
 
 import { ClaudeIcon as Icon } from '../../components/claude-icon';
-import { PERM_CATALOG, STRINGS } from '../../data/claude-demo-data';
+import type { STRINGS } from '../../data/claude-demo-data';
 import { countGranted, countTotalActions, expandGrant } from './helpers';
-import type { Lang, Member, Role, RoleGrants } from './types';
+import type { Lang, Member, PermModule, Role, RoleGrants } from './types';
 
 interface RoleOverviewProps {
   role: Role;
+  catalog: PermModule[];
   grants: RoleGrants;
   lang: Lang;
   t: typeof STRINGS.zh;
@@ -14,17 +15,25 @@ interface RoleOverviewProps {
   onEdit: () => void;
 }
 
-export function RoleOverview({ role, grants, lang, t, members, onEdit }: RoleOverviewProps) {
-  const granted = countGranted(grants);
-  const totalPerms = countTotalActions();
+export function RoleOverview({
+  role,
+  catalog,
+  grants,
+  lang,
+  t,
+  members,
+  onEdit,
+}: RoleOverviewProps) {
+  const granted = countGranted(grants, catalog);
+  const totalPerms = countTotalActions(catalog);
 
   // By-module summary
-  const summary = PERM_CATALOG.map((m) => {
+  const summary = catalog.map((m) => {
     let moduleGranted = 0;
     let moduleTotal = 0;
     for (const f of m.children) {
       moduleTotal += f.actions.length;
-      moduleGranted += expandGrant(f.id, grants[f.id]).length;
+      moduleGranted += expandGrant(f.id, grants[f.id], catalog).length;
     }
     return { ...m, moduleGranted, moduleTotal };
   });

@@ -6,13 +6,14 @@ import { ClaudeIcon as Icon } from '../../components/claude-icon';
 import type { STRINGS } from '../../data/claude-demo-data';
 import { countGranted, countTotalActions } from './helpers';
 import { PermissionMatrix } from './role-perm-matrix';
-import type { Lang, Role, RoleGrants, RoleTone, WizardStep } from './types';
+import type { Lang, PermModule, Role, RoleGrants, RoleTone, WizardStep } from './types';
 
 // 保存时传给上游的角色元数据(不含 id)
 type RoleFormData = Omit<Role, 'id'>;
 
 interface RoleWizardProps {
   role: Role | null; // null 表示 create
+  catalog: PermModule[];
   grants: RoleGrants;
   allRoles: Role[];
   allGrants: Record<number, RoleGrants>;
@@ -24,6 +25,7 @@ interface RoleWizardProps {
 
 export function RoleWizard({
   role,
+  catalog,
   grants,
   allRoles,
   allGrants,
@@ -95,7 +97,7 @@ export function RoleWizard({
             type="button"
             className="btn btn--primary"
             disabled={!valid}
-            onClick={() => onSave({ ...form, perms: countGranted(localGrants) }, localGrants)}
+            onClick={() => onSave({ ...form, perms: countGranted(localGrants, catalog) }, localGrants)}
           >
             <Icon name="check" size={13} /> {t.save_role}
           </button>
@@ -235,7 +237,13 @@ export function RoleWizard({
 
       {step === 'perms' && (
         <>
-          <PermissionMatrix grants={localGrants} setGrants={setLocalGrants} lang={lang} t={t} />
+          <PermissionMatrix
+            catalog={catalog}
+            grants={localGrants}
+            setGrants={setLocalGrants}
+            lang={lang}
+            t={t}
+          />
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
             <button type="button" className="btn btn--secondary" onClick={() => setStep('basic')}>
               <Icon name="chevron_left" size={12} /> {lang === 'zh' ? '上一步' : 'Back'}
@@ -283,8 +291,8 @@ export function RoleWizard({
             <div>
               <div className="review-label">{t.perm_granted}</div>
               <div className="review-value">
-                <strong style={{ color: 'var(--brand)' }}>{countGranted(localGrants)}</strong> /{' '}
-                {countTotalActions()}
+                <strong style={{ color: 'var(--brand)' }}>{countGranted(localGrants, catalog)}</strong> /{' '}
+                {countTotalActions(catalog)}
               </div>
             </div>
             <div>
@@ -320,7 +328,7 @@ export function RoleWizard({
               type="button"
               className="btn btn--primary"
               disabled={!valid}
-              onClick={() => onSave({ ...form, perms: countGranted(localGrants) }, localGrants)}
+              onClick={() => onSave({ ...form, perms: countGranted(localGrants, catalog) }, localGrants)}
             >
               <Icon name="check" size={13} /> {t.save_role}
             </button>
