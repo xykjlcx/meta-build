@@ -106,6 +106,81 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     /**
  * 
 
+**权限:** `file:file:view`
+ */
+export const getGetFileByIdViewUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/files/${id}/view`
+}
+
+export const getFileByIdView = async (id: number, options?: RequestInit): Promise<void> => {
+  
+  return customInstance<void>(getGetFileByIdViewUrl(id),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getGetFileByIdViewQueryKey = (id?: number,) => {
+    return [
+    `/api/v1/files/${id}/view`
+    ] as const;
+    }
+
+    
+export const getGetFileByIdViewQueryOptions = <TData = Awaited<ReturnType<typeof getFileByIdView>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFileByIdView>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFileByIdViewQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFileByIdView>>> = ({ signal }) => getFileByIdView(id, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFileByIdView>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFileByIdViewQueryResult = NonNullable<Awaited<ReturnType<typeof getFileByIdView>>>
+export type GetFileByIdViewQueryError = unknown
+
+
+
+export function useGetFileByIdView<TData = Awaited<ReturnType<typeof getFileByIdView>>, TError = unknown>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFileByIdView>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFileByIdViewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 
+
 **权限:** `file:file:download`
  */
 export const getGetFileByIdDownloadUrl = (id: number,) => {

@@ -9,7 +9,6 @@
 export interface UserSummary {
   userId: number;
   username: string;
-  /** @nullable */
-  deptId: number | null;
+  deptId: number;
   permissions: string[];
 }

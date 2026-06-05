@@ -24,14 +24,50 @@ import type {
 } from '../../models';
 
 
-export const getGetMenuResponseMock = (): MenuVo[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), visible: faker.datatype.boolean(), children: []})))
+export const getGetMenuByIdResponseMock = (overrideResponse: Partial< MenuVo > = {}): MenuVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: []})), ...overrideResponse})
 
-export const getPostMenuResponseMock = (overrideResponse: Partial< MenuVo > = {}): MenuVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), visible: faker.datatype.boolean(), children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), visible: faker.datatype.boolean(), children: []})), ...overrideResponse})
+export const getPutMenuByIdResponseMock = (overrideResponse: Partial< MenuVo > = {}): MenuVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: []})), ...overrideResponse})
 
-export const getGetMenuByIdResponseMock = (overrideResponse: Partial< MenuVo > = {}): MenuVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), visible: faker.datatype.boolean(), children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), visible: faker.datatype.boolean(), children: []})), ...overrideResponse})
+export const getGetMenuResponseMock = (): MenuVo[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: []})))
 
-export const getGetMenuCurrentUserResponseMock = (overrideResponse: Partial< CurrentUserMenuVo > = {}): CurrentUserMenuVo => ({tree: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), visible: faker.datatype.boolean(), children: []})), permissions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getPostMenuResponseMock = (overrideResponse: Partial< MenuVo > = {}): MenuVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: []})), ...overrideResponse})
 
+export const getGetMenuCurrentUserResponseMock = (overrideResponse: Partial< CurrentUserMenuVo > = {}): CurrentUserMenuVo => ({tree: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), permissionCode: faker.string.alpha({length: {min: 10, max: 20}}), menuType: faker.string.alpha({length: {min: 10, max: 20}}), icon: faker.string.alpha({length: {min: 10, max: 20}}), sortOrder: faker.number.int({min: undefined, max: undefined}), visible: faker.datatype.boolean(), children: []})), permissions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+
+
+export const getGetMenuByIdMockHandler = (overrideResponse?: MenuVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<MenuVo> | MenuVo), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/menus/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetMenuByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPutMenuByIdMockHandler = (overrideResponse?: MenuVo | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<MenuVo> | MenuVo), options?: RequestHandlerOptions) => {
+  return http.put('*/api/v1/menus/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPutMenuByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getDeleteMenuByIdMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete('*/api/v1/menus/:id', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
 
 export const getGetMenuMockHandler = (overrideResponse?: MenuVo[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<MenuVo[]> | MenuVo[]), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/menus', async (info) => {await delay(1000);
@@ -57,28 +93,6 @@ export const getPostMenuMockHandler = (overrideResponse?: MenuVo | ((info: Param
   }, options)
 }
 
-export const getGetMenuByIdMockHandler = (overrideResponse?: MenuVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<MenuVo> | MenuVo), options?: RequestHandlerOptions) => {
-  return http.get('*/api/v1/menus/:id', async (info) => {await delay(1000);
-  
-    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getGetMenuByIdResponseMock()),
-      { status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      })
-  }, options)
-}
-
-export const getDeleteMenuByIdMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/api/v1/menus/:id', async (info) => {await delay(1000);
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-    return new HttpResponse(null,
-      { status: 204,
-        
-      })
-  }, options)
-}
-
 export const getGetMenuCurrentUserMockHandler = (overrideResponse?: CurrentUserMenuVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CurrentUserMenuVo> | CurrentUserMenuVo), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/menus/current-user', async (info) => {await delay(1000);
   
@@ -91,9 +105,10 @@ export const getGetMenuCurrentUserMockHandler = (overrideResponse?: CurrentUserM
   }, options)
 }
 export const getMenuControllerMock = () => [
+  getGetMenuByIdMockHandler(),
+  getPutMenuByIdMockHandler(),
+  getDeleteMenuByIdMockHandler(),
   getGetMenuMockHandler(),
   getPostMenuMockHandler(),
-  getGetMenuByIdMockHandler(),
-  getDeleteMenuByIdMockHandler(),
   getGetMenuCurrentUserMockHandler()
 ]

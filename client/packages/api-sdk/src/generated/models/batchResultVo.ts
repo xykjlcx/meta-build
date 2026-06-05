@@ -5,8 +5,10 @@
  * AI 时代的可定制全栈技术底座
  * OpenAPI spec version: v1
  */
+import type { FailedItem } from './failedItem';
 
 export interface BatchResultVo {
-  success?: number;
-  skipped?: number;
+  successCount?: number;
+  failedCount?: number;
+  failures?: FailedItem[];
 }

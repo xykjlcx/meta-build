@@ -21,6 +21,7 @@ import { Route as AuthedNoticesIdRouteImport } from './routes/_authed/notices/$i
 import { Route as AuthedSystemUsersIndexRouteImport } from './routes/_authed/system/users/index'
 import { Route as AuthedSystemRolesIndexRouteImport } from './routes/_authed/system/roles/index'
 import { Route as AuthedSystemMenusIndexRouteImport } from './routes/_authed/system/menus/index'
+import { Route as AuthedSystemExamsIndexRouteImport } from './routes/_authed/system/exams/index'
 import { Route as AuthedSystemDeptsIndexRouteImport } from './routes/_authed/system/depts/index'
 
 const AuthedRoute = AuthedRouteImport.update({
@@ -83,6 +84,11 @@ const AuthedSystemMenusIndexRoute = AuthedSystemMenusIndexRouteImport.update({
   path: '/system/menus/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedSystemExamsIndexRoute = AuthedSystemExamsIndexRouteImport.update({
+  id: '/system/exams/',
+  path: '/system/exams/',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedSystemDeptsIndexRoute = AuthedSystemDeptsIndexRouteImport.update({
   id: '/system/depts/',
   path: '/system/depts/',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/notices/': typeof AuthedNoticesIndexRoute
   '/settings/': typeof AuthedSettingsIndexRoute
   '/system/depts/': typeof AuthedSystemDeptsIndexRoute
+  '/system/exams/': typeof AuthedSystemExamsIndexRoute
   '/system/menus/': typeof AuthedSystemMenusIndexRoute
   '/system/roles/': typeof AuthedSystemRolesIndexRoute
   '/system/users/': typeof AuthedSystemUsersIndexRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/notices': typeof AuthedNoticesIndexRoute
   '/settings': typeof AuthedSettingsIndexRoute
   '/system/depts': typeof AuthedSystemDeptsIndexRoute
+  '/system/exams': typeof AuthedSystemExamsIndexRoute
   '/system/menus': typeof AuthedSystemMenusIndexRoute
   '/system/roles': typeof AuthedSystemRolesIndexRoute
   '/system/users': typeof AuthedSystemUsersIndexRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/_authed/notices/': typeof AuthedNoticesIndexRoute
   '/_authed/settings/': typeof AuthedSettingsIndexRoute
   '/_authed/system/depts/': typeof AuthedSystemDeptsIndexRoute
+  '/_authed/system/exams/': typeof AuthedSystemExamsIndexRoute
   '/_authed/system/menus/': typeof AuthedSystemMenusIndexRoute
   '/_authed/system/roles/': typeof AuthedSystemRolesIndexRoute
   '/_authed/system/users/': typeof AuthedSystemUsersIndexRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/notices/'
     | '/settings/'
     | '/system/depts/'
+    | '/system/exams/'
     | '/system/menus/'
     | '/system/roles/'
     | '/system/users/'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/settings'
     | '/system/depts'
+    | '/system/exams'
     | '/system/menus'
     | '/system/roles'
     | '/system/users'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/_authed/notices/'
     | '/_authed/settings/'
     | '/_authed/system/depts/'
+    | '/_authed/system/exams/'
     | '/_authed/system/menus/'
     | '/_authed/system/roles/'
     | '/_authed/system/users/'
@@ -272,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSystemMenusIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/system/exams/': {
+      id: '/_authed/system/exams/'
+      path: '/system/exams'
+      fullPath: '/system/exams/'
+      preLoaderRoute: typeof AuthedSystemExamsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/system/depts/': {
       id: '/_authed/system/depts/'
       path: '/system/depts'
@@ -289,6 +308,7 @@ interface AuthedRouteChildren {
   AuthedNoticesIndexRoute: typeof AuthedNoticesIndexRoute
   AuthedSettingsIndexRoute: typeof AuthedSettingsIndexRoute
   AuthedSystemDeptsIndexRoute: typeof AuthedSystemDeptsIndexRoute
+  AuthedSystemExamsIndexRoute: typeof AuthedSystemExamsIndexRoute
   AuthedSystemMenusIndexRoute: typeof AuthedSystemMenusIndexRoute
   AuthedSystemRolesIndexRoute: typeof AuthedSystemRolesIndexRoute
   AuthedSystemUsersIndexRoute: typeof AuthedSystemUsersIndexRoute
@@ -301,6 +321,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedNoticesIndexRoute: AuthedNoticesIndexRoute,
   AuthedSettingsIndexRoute: AuthedSettingsIndexRoute,
   AuthedSystemDeptsIndexRoute: AuthedSystemDeptsIndexRoute,
+  AuthedSystemExamsIndexRoute: AuthedSystemExamsIndexRoute,
   AuthedSystemMenusIndexRoute: AuthedSystemMenusIndexRoute,
   AuthedSystemRolesIndexRoute: AuthedSystemRolesIndexRoute,
   AuthedSystemUsersIndexRoute: AuthedSystemUsersIndexRoute,

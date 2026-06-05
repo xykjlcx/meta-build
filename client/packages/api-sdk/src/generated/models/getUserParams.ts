@@ -7,6 +7,10 @@
  */
 
 export type GetUserParams = {
+deptId?: number;
+includeDescendants?: boolean;
+status?: number;
+keyword?: string;
 page?: number;
 size?: number;
 sort?: string[];

@@ -38,6 +38,16 @@ export const getPostFileMockHandler = (overrideResponse?: FileUploadVo | ((info:
   }, options)
 }
 
+export const getGetFileByIdViewMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/files/:id/view', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 200,
+        
+      })
+  }, options)
+}
+
 export const getGetFileByIdDownloadMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/files/:id/download', async (info) => {await delay(1000);
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
@@ -59,6 +69,7 @@ export const getDeleteFileByIdMockHandler = (overrideResponse?: void | ((info: P
 }
 export const getFileControllerMock = () => [
   getPostFileMockHandler(),
+  getGetFileByIdViewMockHandler(),
   getGetFileByIdDownloadMockHandler(),
   getDeleteFileByIdMockHandler()
 ]

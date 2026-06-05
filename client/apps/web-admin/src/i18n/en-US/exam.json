@@ -1,0 +1,66 @@
+{
+  "title": "Exam Papers",
+  "description": "Manage exam papers and their PDFs with inline viewing",
+  "action": {
+    "create": "New Exam",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View PDF",
+    "save": "Save",
+    "cancel": "Cancel",
+    "more": "More",
+    "choosePdf": "Choose PDF",
+    "removeFile": "Remove"
+  },
+  "field": {
+    "name": "Name",
+    "description": "Description",
+    "status": "Status",
+    "file": "Exam PDF",
+    "createdBy": "Created By",
+    "updatedAt": "Updated At"
+  },
+  "status": {
+    "draft": "Draft",
+    "published": "Published",
+    "archived": "Archived"
+  },
+  "empty": "No exam papers",
+  "noFile": "No PDF",
+  "pagination": {
+    "info": "{{total}} total · Page {{page}}/{{pages}}",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "dialog": {
+    "createTitle": "New Exam",
+    "editTitle": "Edit Exam",
+    "desc": "Fill in exam details. You may upload one PDF file.",
+    "deleteTitle": "Delete Exam",
+    "viewTitle": "View PDF"
+  },
+  "confirm": {
+    "delete": "Delete exam \"{{name}}\"? This cannot be undone (the underlying PDF file is not deleted)."
+  },
+  "message": {
+    "created": "Exam created",
+    "updated": "Exam updated",
+    "deleted": "Exam deleted",
+    "uploaded": "PDF uploaded",
+    "actionFailed": "Action failed, please retry",
+    "uploadFailed": "PDF upload failed"
+  },
+  "validation": {
+    "name": "Name must be at least 1 character"
+  },
+  "upload": {
+    "uploading": "Uploading…",
+    "onlyPdf": "Only PDF files are allowed",
+    "tooLarge": "File exceeds {{max}}MB limit"
+  },
+  "view": {
+    "noFile": "This exam has no PDF",
+    "loading": "Loading PDF…",
+    "loadFailed": "Failed to load PDF"
+  }
+}

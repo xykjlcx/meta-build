@@ -23,20 +23,20 @@ import type {
 } from '../../models';
 
 
-export const getGetOplogResponseMock = (overrideResponse: Partial< PageResultOperationLogVo > = {}): PageResultOperationLogVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), userId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), username: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), module: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), operation: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), method: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), requestUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), ip: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), durationMs: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), success: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), errorMessage: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined])})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
+export const getGetOperationLogResponseMock = (overrideResponse: Partial< PageResultOperationLogVo > = {}): PageResultOperationLogVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), userId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), username: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), module: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), operation: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), method: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), requestUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), ip: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), durationMs: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), success: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), errorMessage: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined])})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
 
 
-export const getGetOplogMockHandler = (overrideResponse?: PageResultOperationLogVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PageResultOperationLogVo> | PageResultOperationLogVo), options?: RequestHandlerOptions) => {
-  return http.get('*/api/v1/oplog', async (info) => {await delay(1000);
+export const getGetOperationLogMockHandler = (overrideResponse?: PageResultOperationLogVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PageResultOperationLogVo> | PageResultOperationLogVo), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/operation-logs', async (info) => {await delay(1000);
   
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getGetOplogResponseMock()),
+    : getGetOperationLogResponseMock()),
       { status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
   }, options)
 }
 export const getOperationLogControllerMock = () => [
-  getGetOplogMockHandler()
+  getGetOperationLogMockHandler()
 ]

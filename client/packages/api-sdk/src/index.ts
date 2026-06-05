@@ -130,8 +130,27 @@ export {
   usePutUserById,
   usePutUserByIdRole,
 } from './generated/endpoints/user-controller/user-controller';
+export {
+  deleteExamById,
+  getExam,
+  getExamById,
+  getGetExamByIdQueryKey,
+  getGetExamQueryKey,
+  postExam,
+  putExamById,
+  useDeleteExamById,
+  useGetExam,
+  useGetExamById,
+  usePostExam,
+  usePutExamById,
+} from './generated/endpoints/试卷管理/试卷管理';
 export type {
   DeptVo,
+  ExamCreateCmd,
+  ExamDetailVo,
+  ExamUpdateCmd,
+  ExamVo,
+  GetExamParams,
   GetRoleParams,
   GetUserParams,
   MenuCreateCmd,

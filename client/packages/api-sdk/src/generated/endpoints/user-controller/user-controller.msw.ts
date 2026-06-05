@@ -19,18 +19,26 @@ import type {
 } from 'msw';
 
 import type {
-  PageResultUserVo,
+  PageResultUserListVo,
+  UserBatchResultVo,
+  UserRolesVo,
   UserVo
 } from '../../models';
 
 
-export const getGetUserByIdResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), nickname: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), avatar: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), deptId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+export const getGetUserByIdResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), nickname: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), deptId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
 
-export const getPutUserByIdResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), nickname: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), avatar: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), deptId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+export const getPutUserByIdResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), nickname: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), deptId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
 
-export const getGetUserResponseMock = (overrideResponse: Partial< PageResultUserVo > = {}): PageResultUserVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), nickname: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), avatar: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), deptId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
+export const getGetUserByIdRoleResponseMock = (overrideResponse: Partial< UserRolesVo > = {}): UserRolesVo => ({roleIds: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.number.int({min: undefined, max: undefined}))), ...overrideResponse})
 
-export const getPostUserResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), nickname: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), avatar: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), deptId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+export const getPutUserMeResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), nickname: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), deptId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+
+export const getPutUserBatchResponseMock = (overrideResponse: Partial< UserBatchResultVo > = {}): UserBatchResultVo => ({updated: faker.number.int({min: undefined, max: undefined}), failed: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), code: faker.string.alpha({length: {min: 10, max: 20}}), message: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
+
+export const getGetUserResponseMock = (overrideResponse: Partial< PageResultUserListVo > = {}): PageResultUserListVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), nickname: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), deptId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, lastLoginAt: `${faker.date.past().toISOString().split('.')[0]}Z`, createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
+
+export const getPostUserResponseMock = (overrideResponse: Partial< UserVo > = {}): UserVo => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), nickname: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), deptId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
 
 
 export const getGetUserByIdMockHandler = (overrideResponse?: UserVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<UserVo> | UserVo), options?: RequestHandlerOptions) => {
@@ -67,12 +75,36 @@ export const getDeleteUserByIdMockHandler = (overrideResponse?: void | ((info: P
   }, options)
 }
 
+export const getGetUserByIdRoleMockHandler = (overrideResponse?: UserRolesVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<UserRolesVo> | UserRolesVo), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/users/:id/roles', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetUserByIdRoleResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
 export const getPutUserByIdRoleMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.put('*/api/v1/users/:id/roles', async (info) => {await delay(1000);
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
     return new HttpResponse(null,
       { status: 200,
         
+      })
+  }, options)
+}
+
+export const getPutUserMeMockHandler = (overrideResponse?: UserVo | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<UserVo> | UserVo), options?: RequestHandlerOptions) => {
+  return http.put('*/api/v1/users/me', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPutUserMeResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
       })
   }, options)
 }
@@ -87,7 +119,19 @@ export const getPutUserMePasswordMockHandler = (overrideResponse?: void | ((info
   }, options)
 }
 
-export const getGetUserMockHandler = (overrideResponse?: PageResultUserVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PageResultUserVo> | PageResultUserVo), options?: RequestHandlerOptions) => {
+export const getPutUserBatchMockHandler = (overrideResponse?: UserBatchResultVo | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<UserBatchResultVo> | UserBatchResultVo), options?: RequestHandlerOptions) => {
+  return http.put('*/api/v1/users/batch', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPutUserBatchResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getGetUserMockHandler = (overrideResponse?: PageResultUserListVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PageResultUserListVo> | PageResultUserListVo), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/users', async (info) => {await delay(1000);
   
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
@@ -124,8 +168,11 @@ export const getUserControllerMock = () => [
   getGetUserByIdMockHandler(),
   getPutUserByIdMockHandler(),
   getDeleteUserByIdMockHandler(),
+  getGetUserByIdRoleMockHandler(),
   getPutUserByIdRoleMockHandler(),
+  getPutUserMeMockHandler(),
   getPutUserMePasswordMockHandler(),
+  getPutUserBatchMockHandler(),
   getGetUserMockHandler(),
   getPostUserMockHandler(),
   getPostUserByIdResetPasswordMockHandler()

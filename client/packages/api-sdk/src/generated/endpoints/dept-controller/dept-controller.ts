@@ -21,6 +21,7 @@ import type {
 
 import type {
   DeptCreateCmd,
+  DeptUpdateCmd,
   DeptVo
 } from '../../models';
 
@@ -32,6 +33,221 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
+ * 
+
+**权限:** `iam:dept:detail`
+ */
+export const getGetDeptByIdUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/depts/${id}`
+}
+
+export const getDeptById = async (id: number, options?: RequestInit): Promise<DeptVo> => {
+  
+  return customInstance<DeptVo>(getGetDeptByIdUrl(id),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getGetDeptByIdQueryKey = (id?: number,) => {
+    return [
+    `/api/v1/depts/${id}`
+    ] as const;
+    }
+
+    
+export const getGetDeptByIdQueryOptions = <TData = Awaited<ReturnType<typeof getDeptById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeptById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDeptByIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDeptById>>> = ({ signal }) => getDeptById(id, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDeptById>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDeptByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getDeptById>>>
+export type GetDeptByIdQueryError = unknown
+
+
+
+export function useGetDeptById<TData = Awaited<ReturnType<typeof getDeptById>>, TError = unknown>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeptById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDeptByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 
+
+**权限:** `iam:dept:update`
+ */
+export const getPutDeptByIdUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/depts/${id}`
+}
+
+export const putDeptById = async (id: number,
+    deptUpdateCmd: DeptUpdateCmd, options?: RequestInit): Promise<DeptVo> => {
+  
+  return customInstance<DeptVo>(getPutDeptByIdUrl(id),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      deptUpdateCmd,)
+  }
+);}
+
+
+
+
+export const getPutDeptByIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putDeptById>>, TError,{id: number;data: DeptUpdateCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putDeptById>>, TError,{id: number;data: DeptUpdateCmd}, TContext> => {
+
+const mutationKey = ['putDeptById'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putDeptById>>, {id: number;data: DeptUpdateCmd}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putDeptById(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutDeptByIdMutationResult = NonNullable<Awaited<ReturnType<typeof putDeptById>>>
+    export type PutDeptByIdMutationBody = DeptUpdateCmd
+    export type PutDeptByIdMutationError = unknown
+
+    export const usePutDeptById = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putDeptById>>, TError,{id: number;data: DeptUpdateCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putDeptById>>,
+        TError,
+        {id: number;data: DeptUpdateCmd},
+        TContext
+      > => {
+
+      const mutationOptions = getPutDeptByIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
+ * 
+
+**权限:** `iam:dept:delete`
+ */
+export const getDeleteDeptByIdUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/depts/${id}`
+}
+
+export const deleteDeptById = async (id: number, options?: RequestInit): Promise<void> => {
+  
+  return customInstance<void>(getDeleteDeptByIdUrl(id),
+  {      
+    ...options,
+    method: 'DELETE'
+    
+    
+  }
+);}
+
+
+
+
+export const getDeleteDeptByIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDeptById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteDeptById>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteDeptById'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDeptById>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteDeptById(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteDeptByIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDeptById>>>
+    
+    export type DeleteDeptByIdMutationError = unknown
+
+    export const useDeleteDeptById = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDeptById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteDeptById>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+
+      const mutationOptions = getDeleteDeptByIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
  * 
 
 **权限:** `iam:dept:list`
@@ -173,150 +389,6 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
 
       const mutationOptions = getPostDeptMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    /**
- * 
-
-**权限:** `iam:dept:detail`
- */
-export const getGetDeptByIdUrl = (id: number,) => {
-
-
-  
-
-  return `/api/v1/depts/${id}`
-}
-
-export const getDeptById = async (id: number, options?: RequestInit): Promise<DeptVo> => {
-  
-  return customInstance<DeptVo>(getGetDeptByIdUrl(id),
-  {      
-    ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
-
-export const getGetDeptByIdQueryKey = (id?: number,) => {
-    return [
-    `/api/v1/depts/${id}`
-    ] as const;
-    }
-
-    
-export const getGetDeptByIdQueryOptions = <TData = Awaited<ReturnType<typeof getDeptById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeptById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetDeptByIdQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDeptById>>> = ({ signal }) => getDeptById(id, { signal, ...requestOptions });
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDeptById>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetDeptByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getDeptById>>>
-export type GetDeptByIdQueryError = unknown
-
-
-
-export function useGetDeptById<TData = Awaited<ReturnType<typeof getDeptById>>, TError = unknown>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeptById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetDeptByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * 
-
-**权限:** `iam:dept:delete`
- */
-export const getDeleteDeptByIdUrl = (id: number,) => {
-
-
-  
-
-  return `/api/v1/depts/${id}`
-}
-
-export const deleteDeptById = async (id: number, options?: RequestInit): Promise<void> => {
-  
-  return customInstance<void>(getDeleteDeptByIdUrl(id),
-  {      
-    ...options,
-    method: 'DELETE'
-    
-    
-  }
-);}
-
-
-
-
-export const getDeleteDeptByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDeptById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteDeptById>>, TError,{id: number}, TContext> => {
-
-const mutationKey = ['deleteDeptById'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDeptById>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
-
-          return  deleteDeptById(id,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteDeptByIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDeptById>>>
-    
-    export type DeleteDeptByIdMutationError = unknown
-
-    export const useDeleteDeptById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDeptById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof deleteDeptById>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getDeleteDeptByIdMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

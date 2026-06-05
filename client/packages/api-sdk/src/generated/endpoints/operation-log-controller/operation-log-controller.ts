@@ -16,7 +16,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  GetOplogParams,
+  GetOperationLogParams,
   PageResultOperationLogVo
 } from '../../models';
 
@@ -30,9 +30,9 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 /**
  * 
 
-**权限:** `oplog:log:list`
+**权限:** `log:operation:list`
  */
-export const getGetOplogUrl = (params?: GetOplogParams,) => {
+export const getGetOperationLogUrl = (params?: GetOperationLogParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -52,12 +52,12 @@ export const getGetOplogUrl = (params?: GetOplogParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/oplog?${stringifiedParams}` : `/api/v1/oplog`
+  return stringifiedParams.length > 0 ? `/api/v1/operation-logs?${stringifiedParams}` : `/api/v1/operation-logs`
 }
 
-export const getOplog = async (params?: GetOplogParams, options?: RequestInit): Promise<PageResultOperationLogVo> => {
+export const getOperationLog = async (params?: GetOperationLogParams, options?: RequestInit): Promise<PageResultOperationLogVo> => {
   
-  return customInstance<PageResultOperationLogVo>(getGetOplogUrl(params),
+  return customInstance<PageResultOperationLogVo>(getGetOperationLogUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -70,42 +70,42 @@ export const getOplog = async (params?: GetOplogParams, options?: RequestInit): 
 
 
 
-export const getGetOplogQueryKey = (params?: GetOplogParams,) => {
+export const getGetOperationLogQueryKey = (params?: GetOperationLogParams,) => {
     return [
-    `/api/v1/oplog`, ...(params ? [params]: [])
+    `/api/v1/operation-logs`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetOplogQueryOptions = <TData = Awaited<ReturnType<typeof getOplog>>, TError = unknown>(params?: GetOplogParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOplog>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export const getGetOperationLogQueryOptions = <TData = Awaited<ReturnType<typeof getOperationLog>>, TError = unknown>(params?: GetOperationLogParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOperationLog>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetOplogQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetOperationLogQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOplog>>> = ({ signal }) => getOplog(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOperationLog>>> = ({ signal }) => getOperationLog(params, { signal, ...requestOptions });
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOplog>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOperationLog>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetOplogQueryResult = NonNullable<Awaited<ReturnType<typeof getOplog>>>
-export type GetOplogQueryError = unknown
+export type GetOperationLogQueryResult = NonNullable<Awaited<ReturnType<typeof getOperationLog>>>
+export type GetOperationLogQueryError = unknown
 
 
 
-export function useGetOplog<TData = Awaited<ReturnType<typeof getOplog>>, TError = unknown>(
- params?: GetOplogParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOplog>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+export function useGetOperationLog<TData = Awaited<ReturnType<typeof getOperationLog>>, TError = unknown>(
+ params?: GetOperationLogParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOperationLog>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetOplogQueryOptions(params,options)
+  const queryOptions = getGetOperationLogQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

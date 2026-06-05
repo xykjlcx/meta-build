@@ -8,11 +8,9 @@
 
 export interface DeptVo {
   id: number;
-  /** @nullable */
-  parentId: number | null;
+  parentId: number;
   name: string;
-  /** @nullable */
-  leaderUserId: number | null;
+  leaderUserId: number;
   status: number;
   sortOrder: number;
   createdAt: string;

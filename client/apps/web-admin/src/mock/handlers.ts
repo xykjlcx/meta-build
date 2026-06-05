@@ -500,6 +500,33 @@ let nextDeptId = 100;
 let nextRoleId = 1000;
 let nextUserId = 1000;
 let nextMenuId = 1000;
+const examStore: Array<Record<string, unknown>> = [
+  {
+    id: 201,
+    name: '高等数学期末试卷',
+    description: '含概率论与数理统计',
+    status: 1,
+    fileId: 501,
+    fileName: '高数期末.pdf',
+    createdByName: '管理员',
+    createdAt: '2026-04-15T10:00:00+08:00',
+    updatedAt: '2026-04-15T10:00:00+08:00',
+    version: 0,
+  },
+  {
+    id: 202,
+    name: '英语四级模拟卷',
+    description: null,
+    status: 0,
+    fileId: null,
+    fileName: null,
+    createdByName: '管理员',
+    createdAt: '2026-04-16T09:00:00+08:00',
+    updatedAt: '2026-04-16T09:00:00+08:00',
+    version: 0,
+  },
+];
+let nextExamId = 300;
 let wechatBindings = [
   {
     id: 1,
@@ -736,6 +763,17 @@ function createInitialMenuTree(): MenuRecord[] {
       sortOrder: 1,
       visible: true,
       children: [
+        {
+          id: 5,
+          parentId: 1,
+          name: '试卷管理',
+          permissionCode: 'exam:exam:list',
+          menuType: 'MENU' as const,
+          icon: 'file-text',
+          sortOrder: 5,
+          visible: true,
+          children: [],
+        },
         {
           id: 2,
           parentId: 1,
@@ -1256,6 +1294,86 @@ export const handlers = [
     return new HttpResponse(null, { status: 200 });
   }),
 
+  // ── 试卷管理 ──
+  http.get('/api/v1/exams', ({ request }) => {
+    const url = new URL(request.url);
+    const page = parsePositiveInteger(url.searchParams.get('page'), 1);
+    const size = parsePositiveInteger(url.searchParams.get('size'), 20);
+    return HttpResponse.json(paginate(examStore, page, size));
+  }),
+
+  http.get('/api/v1/exams/:id', ({ params }) => {
+    const exam = examStore.find((e) => e.id === Number(params.id));
+    if (!exam) {
+      return problemJson(404, 'Not Found', '试卷不存在');
+    }
+    return HttpResponse.json(exam);
+  }),
+
+  http.post('/api/v1/exams', async ({ request }) => {
+    const body = (await request.json()) as {
+      name?: string;
+      description?: string;
+      fileId?: number;
+    };
+    const name = body.name?.trim();
+    if (!name) {
+      return problemJson(400, 'Bad Request', '试卷名称不能为空');
+    }
+    const exam: Record<string, unknown> = {
+      id: nextExamId++,
+      name,
+      description: body.description?.trim() || null,
+      status: 0,
+      fileId: body.fileId ?? null,
+      fileName: body.fileId != null ? `试卷-${body.fileId}.pdf` : null,
+      createdByName: '管理员',
+      createdAt: MOCK_TIMESTAMP,
+      updatedAt: MOCK_TIMESTAMP,
+      version: 0,
+    };
+    examStore.unshift(exam);
+    return HttpResponse.json(exam, { status: 201 });
+  }),
+
+  http.put('/api/v1/exams/:id', async ({ params, request }) => {
+    const exam = examStore.find((e) => e.id === Number(params.id));
+    if (!exam) {
+      return problemJson(404, 'Not Found', '试卷不存在');
+    }
+    const body = (await request.json()) as {
+      name?: string;
+      description?: string;
+      fileId?: number;
+      status?: number;
+      version?: number;
+    };
+    Object.assign(exam, {
+      name: body.name?.trim() ?? exam.name,
+      description: body.description?.trim() || null,
+      fileId: body.fileId ?? null,
+      fileName:
+        body.fileId != null
+          ? exam.fileId === body.fileId
+            ? exam.fileName
+            : `试卷-${body.fileId}.pdf`
+          : null,
+      status: body.status ?? exam.status,
+      version: (exam.version as number) + 1,
+      updatedAt: MOCK_TIMESTAMP,
+    });
+    return HttpResponse.json(exam);
+  }),
+
+  http.delete('/api/v1/exams/:id', ({ params }) => {
+    const idx = examStore.findIndex((e) => e.id === Number(params.id));
+    if (idx === -1) {
+      return problemJson(404, 'Not Found', '试卷不存在');
+    }
+    examStore.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
   http.get('/api/v1/users', ({ request }) => {
     const url = new URL(request.url);
     const page = parsePositiveInteger(url.searchParams.get('page'), 1);
@@ -1649,7 +1767,7 @@ export const handlers = [
   }),
 
   // ── 文件 ──
-  http.post('/api/v1/files/upload', async ({ request }) => {
+  http.post('/api/v1/files', async ({ request }) => {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
 
@@ -1677,6 +1795,22 @@ export const handlers = [
           'Content-Disposition': `attachment; filename="file-${params.id}.txt"`,
         },
       }),
+  ),
+
+  // 在线查看（inline）—— 返回最小可渲染 PDF blob
+  http.get(
+    '/api/v1/files/:id/view',
+    ({ params }) =>
+      new HttpResponse(
+        '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF',
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `inline; filename="exam-${params.id}.pdf"`,
+          },
+        },
+      ),
   ),
 
   // ── 微信绑定 ──

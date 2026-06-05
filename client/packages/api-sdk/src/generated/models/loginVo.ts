@@ -11,6 +11,5 @@ export interface LoginVo {
   accessToken: string;
   refreshToken: string;
   expiresInSeconds: number;
-  /** @nullable */
   user: UserSummary;
 }

@@ -1,0 +1,66 @@
+{
+  "title": "试卷管理",
+  "description": "管理试卷主数据及其 PDF，支持在线查看",
+  "action": {
+    "create": "新建试卷",
+    "edit": "编辑",
+    "delete": "删除",
+    "view": "查看 PDF",
+    "save": "保存",
+    "cancel": "取消",
+    "more": "更多",
+    "choosePdf": "选择 PDF",
+    "removeFile": "移除"
+  },
+  "field": {
+    "name": "试卷名称",
+    "description": "描述",
+    "status": "状态",
+    "file": "试卷 PDF",
+    "createdBy": "创建人",
+    "updatedAt": "更新时间"
+  },
+  "status": {
+    "draft": "草稿",
+    "published": "已发布",
+    "archived": "已归档"
+  },
+  "empty": "暂无试卷",
+  "noFile": "未关联 PDF",
+  "pagination": {
+    "info": "共 {{total}} 条 · 第 {{page}}/{{pages}} 页",
+    "prev": "上一页",
+    "next": "下一页"
+  },
+  "dialog": {
+    "createTitle": "新建试卷",
+    "editTitle": "编辑试卷",
+    "desc": "填写试卷信息，可上传一份 PDF 试卷文件",
+    "deleteTitle": "删除试卷",
+    "viewTitle": "在线查看 PDF"
+  },
+  "confirm": {
+    "delete": "确定删除试卷「{{name}}」吗？此操作不可撤销（不会删除底层 PDF 文件）。"
+  },
+  "message": {
+    "created": "试卷已创建",
+    "updated": "试卷已更新",
+    "deleted": "试卷已删除",
+    "uploaded": "PDF 已上传",
+    "actionFailed": "操作失败，请重试",
+    "uploadFailed": "PDF 上传失败"
+  },
+  "validation": {
+    "name": "试卷名称至少 1 个字符"
+  },
+  "upload": {
+    "uploading": "上传中…",
+    "onlyPdf": "仅支持 PDF 文件",
+    "tooLarge": "文件超过 {{max}}MB 上限"
+  },
+  "view": {
+    "noFile": "该试卷暂无 PDF",
+    "loading": "正在加载 PDF…",
+    "loadFailed": "PDF 加载失败"
+  }
+}

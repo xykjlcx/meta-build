@@ -10,13 +10,10 @@ export interface RoleVo {
   id: number;
   name: string;
   code: string;
-  /** @nullable */
-  dataScope: string | null;
-  /** @nullable */
-  remark: string | null;
+  dataScope: string;
+  remark: string;
   status: number;
-  /** @nullable */
-  sortOrder: number | null;
+  sortOrder: number;
   createdAt: string;
   updatedAt: string;
 }

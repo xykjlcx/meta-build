@@ -45,17 +45,17 @@
 
 ## 9. 前端 api-sdk 与试卷管理页面
 
-- [ ] 9.1 `pnpm generate:api-sdk`（orval 从更新后的 OpenAPI 生成 exam controller hooks），`pnpm check:types` 通过
-- [ ] 9.2 新增试卷管理页面（参照 `features/upms/pages/user-page.tsx`）：NxTable 列表 + 关键词/状态筛选 + 分页；新建/编辑/删除 Dialog；用 orval hooks（useGetExam/usePostExam/usePutExamById/useDeleteExamById）；行级操作按 `currentUser.hasPermission` 显隐
-- [ ] 9.3 新建/编辑 Dialog 内接入 PDF 上传（复用文件上传组件 → platform-file 上传拿 fileId → 提交时带 fileId）
-- [ ] 9.4 "查看" Dialog：按 Task 1.2 结论实现 PDF 在线查看（iframe 直链 view 端点 或 fetch blob 喂 iframe）；试卷未关联 PDF 显示空状态
-- [ ] 9.5 新增路由 `_authed/system/exams/index.tsx`（`requireAuth({permission:'exam:exam:list'})`）+ `menu-route-map.ts` 加 `exam:exam:list → /system/exams` 映射
+- [x] 9.1 `pnpm generate:api-sdk` 生成 exam hooks（在 `试卷管理/` 文件夹，按 @Tag 中文名，同 notice 惯例）；**手动在 api-sdk index.ts barrel re-export** exam hooks + ExamVo 等类型（barrel 是显式具名导出非 wildcard）；check:types 绿
+- [x] 9.2 新增 `features/exam/pages/exam-page.tsx`（参照 user-page）：NxTable 列表 + 分页；新建/编辑/删除 Dialog；orval hooks（useGetExam/usePostExam/usePutExamById/useDeleteExamById）；行级操作按 `currentUser.hasPermission` 显隐。**ExamVo 加 description/version** 支持行内编辑（乐观锁）
+- [x] 9.3 新建/编辑 Dialog 内接入 PDF 上传（file input → `fileApi.upload` 拿 fileId/fileName → 提交带 fileId；显示已传文件 + 移除）
+- [x] 9.4 "查看" Dialog：**fetch-blob 方案**（`fileApi.view(fileId)` 带 token 拉 blob → `URL.createObjectURL` 喂 iframe，卸载 revoke）；未关联 PDF 不显示查看入口。新增 `fileApi.view` + `file:file:view` 权限码进 AppPermission
+- [x] 9.5 路由 `_authed/system/exams/index.tsx`（requireAuth exam:exam:list）+ `menu-route-map.ts` 加映射
 
 ## 10. 前端 mock 与验证（新页面硬规则）
 
-- [ ] 10.1 在 `mock/handlers.ts` 补全 `/api/v1/exams` 的 GET/POST/PUT/DELETE handler（内存 store + paginate + problemJson）+ 菜单树加试卷菜单节点 + `file:file:view` 相关 mock（dev 不穿透）
-- [ ] 10.2 dev server 冒烟：进入试卷管理页，跑通增删改查 + 上传 PDF + 在线查看，确认无 401 穿透
-- [ ] 10.3 `pnpm build` + `pnpm check:types` + `pnpm lint` + `pnpm check:i18n` 全绿
+- [x] 10.1 `mock/handlers.ts` 加 `/api/v1/exams` GET/GET:id/POST/PUT/DELETE（内存 store + paginate + problemJson）+ 系统管理菜单树加试卷节点 + `GET /api/v1/files/:id/view`（返回 mock PDF blob inline）。**顺带修 stale bug**：上传 mock 路径 `/api/v1/files/upload`→`/api/v1/files`（与真实 postFile 路径对齐，notice 上传也一并修好）
+- [ ] 10.2 dev server 冒烟（agent-browser 登录态进试卷页跑增删改查+上传+查看）—— 待执行
+- [x] 10.3 前端质量门禁全绿：build（tsc+vite，路由树生成）+ check:types + lint(exit 0) + check:i18n + check:deps(0 违反) + check:business-words
 
 ## 11. 收尾验证
 

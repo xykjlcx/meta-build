@@ -23,12 +23,48 @@ import type {
 } from '../../models';
 
 
-export const getGetDeptResponseMock = (): DeptVo[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})))
+export const getGetDeptByIdResponseMock = (overrideResponse: Partial< DeptVo > = {}): DeptVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})), ...overrideResponse})
 
-export const getPostDeptResponseMock = (overrideResponse: Partial< DeptVo > = {}): DeptVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})), ...overrideResponse})
+export const getPutDeptByIdResponseMock = (overrideResponse: Partial< DeptVo > = {}): DeptVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})), ...overrideResponse})
 
-export const getGetDeptByIdResponseMock = (overrideResponse: Partial< DeptVo > = {}): DeptVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})), ...overrideResponse})
+export const getGetDeptResponseMock = (): DeptVo[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})))
 
+export const getPostDeptResponseMock = (overrideResponse: Partial< DeptVo > = {}): DeptVo => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), parentId: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), leaderUserId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, children: []})), ...overrideResponse})
+
+
+export const getGetDeptByIdMockHandler = (overrideResponse?: DeptVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<DeptVo> | DeptVo), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/depts/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetDeptByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPutDeptByIdMockHandler = (overrideResponse?: DeptVo | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<DeptVo> | DeptVo), options?: RequestHandlerOptions) => {
+  return http.put('*/api/v1/depts/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPutDeptByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getDeleteDeptByIdMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete('*/api/v1/depts/:id', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
 
 export const getGetDeptMockHandler = (overrideResponse?: DeptVo[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<DeptVo[]> | DeptVo[]), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/depts', async (info) => {await delay(1000);
@@ -53,31 +89,10 @@ export const getPostDeptMockHandler = (overrideResponse?: DeptVo | ((info: Param
       })
   }, options)
 }
-
-export const getGetDeptByIdMockHandler = (overrideResponse?: DeptVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<DeptVo> | DeptVo), options?: RequestHandlerOptions) => {
-  return http.get('*/api/v1/depts/:id', async (info) => {await delay(1000);
-  
-    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getGetDeptByIdResponseMock()),
-      { status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      })
-  }, options)
-}
-
-export const getDeleteDeptByIdMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/api/v1/depts/:id', async (info) => {await delay(1000);
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-    return new HttpResponse(null,
-      { status: 204,
-        
-      })
-  }, options)
-}
 export const getDeptControllerMock = () => [
-  getGetDeptMockHandler(),
-  getPostDeptMockHandler(),
   getGetDeptByIdMockHandler(),
-  getDeleteDeptByIdMockHandler()
+  getPutDeptByIdMockHandler(),
+  getDeleteDeptByIdMockHandler(),
+  getGetDeptMockHandler(),
+  getPostDeptMockHandler()
 ]

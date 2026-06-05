@@ -6,8 +6,8 @@
  * OpenAPI spec version: v1
  */
 
-export type GetOplogParams = {
-page?: number;
-size?: number;
-sort?: string[];
-};
+export interface FailedItem {
+  id: number;
+  code: string;
+  message: string;
+}

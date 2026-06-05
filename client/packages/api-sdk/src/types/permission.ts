@@ -55,6 +55,7 @@ export type AppPermission =
   // file
   | 'file:file:upload'
   | 'file:file:download'
+  | 'file:file:view'
   | 'file:file:delete'
   // notice
   | 'notice:notice:list'
@@ -63,7 +64,13 @@ export type AppPermission =
   | 'notice:notice:update'
   | 'notice:notice:delete'
   | 'notice:notice:publish'
-  | 'notice:notice:export';
+  | 'notice:notice:export'
+  // exam
+  | 'exam:exam:list'
+  | 'exam:exam:detail'
+  | 'exam:exam:create'
+  | 'exam:exam:update'
+  | 'exam:exam:delete';
 
 export const ALL_APP_PERMISSIONS: readonly AppPermission[] = [
   // iam:user
@@ -118,6 +125,7 @@ export const ALL_APP_PERMISSIONS: readonly AppPermission[] = [
   // file
   'file:file:upload',
   'file:file:download',
+  'file:file:view',
   'file:file:delete',
   // notice
   'notice:notice:list',
@@ -127,4 +135,10 @@ export const ALL_APP_PERMISSIONS: readonly AppPermission[] = [
   'notice:notice:delete',
   'notice:notice:publish',
   'notice:notice:export',
+  // exam
+  'exam:exam:list',
+  'exam:exam:detail',
+  'exam:exam:create',
+  'exam:exam:update',
+  'exam:exam:delete',
 ] as const;

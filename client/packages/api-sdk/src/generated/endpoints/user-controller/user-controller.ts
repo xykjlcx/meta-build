@@ -23,9 +23,13 @@ import type {
   AssignRolesCmd,
   ChangePasswordCmd,
   GetUserParams,
-  PageResultUserVo,
+  PageResultUserListVo,
+  ProfileUpdateCmd,
   ResetPasswordCmd,
+  UserBatchPatchCmd,
+  UserBatchResultVo,
   UserCreateCmd,
+  UserRolesVo,
   UserUpdateCmd,
   UserVo
 } from '../../models';
@@ -255,6 +259,81 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     /**
  * 
 
+**权限:** `iam:user:detail`
+ */
+export const getGetUserByIdRoleUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/users/${id}/roles`
+}
+
+export const getUserByIdRole = async (id: number, options?: RequestInit): Promise<UserRolesVo> => {
+  
+  return customInstance<UserRolesVo>(getGetUserByIdRoleUrl(id),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getGetUserByIdRoleQueryKey = (id?: number,) => {
+    return [
+    `/api/v1/users/${id}/roles`
+    ] as const;
+    }
+
+    
+export const getGetUserByIdRoleQueryOptions = <TData = Awaited<ReturnType<typeof getUserByIdRole>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserByIdRole>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserByIdRoleQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserByIdRole>>> = ({ signal }) => getUserByIdRole(id, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserByIdRole>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUserByIdRoleQueryResult = NonNullable<Awaited<ReturnType<typeof getUserByIdRole>>>
+export type GetUserByIdRoleQueryError = unknown
+
+
+
+export function useGetUserByIdRole<TData = Awaited<ReturnType<typeof getUserByIdRole>>, TError = unknown>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserByIdRole>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUserByIdRoleQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 
+
 **权限:** `iam:user:assignRole`
  */
 export const getPutUserByIdRoleUrl = (id: number,) => {
@@ -320,6 +399,71 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
 
       const mutationOptions = getPutUserByIdRoleMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    export const getPutUserMeUrl = () => {
+
+
+  
+
+  return `/api/v1/users/me`
+}
+
+export const putUserMe = async (profileUpdateCmd: ProfileUpdateCmd, options?: RequestInit): Promise<UserVo> => {
+  
+  return customInstance<UserVo>(getPutUserMeUrl(),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      profileUpdateCmd,)
+  }
+);}
+
+
+
+
+export const getPutUserMeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putUserMe>>, TError,{data: ProfileUpdateCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putUserMe>>, TError,{data: ProfileUpdateCmd}, TContext> => {
+
+const mutationKey = ['putUserMe'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putUserMe>>, {data: ProfileUpdateCmd}> = (props) => {
+          const {data} = props ?? {};
+
+          return  putUserMe(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutUserMeMutationResult = NonNullable<Awaited<ReturnType<typeof putUserMe>>>
+    export type PutUserMeMutationBody = ProfileUpdateCmd
+    export type PutUserMeMutationError = unknown
+
+    export const usePutUserMe = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putUserMe>>, TError,{data: ProfileUpdateCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putUserMe>>,
+        TError,
+        {data: ProfileUpdateCmd},
+        TContext
+      > => {
+
+      const mutationOptions = getPutUserMeMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -391,6 +535,76 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     /**
  * 
 
+**权限:** `iam:user:batchUpdate`
+ */
+export const getPutUserBatchUrl = () => {
+
+
+  
+
+  return `/api/v1/users/batch`
+}
+
+export const putUserBatch = async (userBatchPatchCmd: UserBatchPatchCmd, options?: RequestInit): Promise<UserBatchResultVo> => {
+  
+  return customInstance<UserBatchResultVo>(getPutUserBatchUrl(),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      userBatchPatchCmd,)
+  }
+);}
+
+
+
+
+export const getPutUserBatchMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putUserBatch>>, TError,{data: UserBatchPatchCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putUserBatch>>, TError,{data: UserBatchPatchCmd}, TContext> => {
+
+const mutationKey = ['putUserBatch'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putUserBatch>>, {data: UserBatchPatchCmd}> = (props) => {
+          const {data} = props ?? {};
+
+          return  putUserBatch(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutUserBatchMutationResult = NonNullable<Awaited<ReturnType<typeof putUserBatch>>>
+    export type PutUserBatchMutationBody = UserBatchPatchCmd
+    export type PutUserBatchMutationError = unknown
+
+    export const usePutUserBatch = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putUserBatch>>, TError,{data: UserBatchPatchCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putUserBatch>>,
+        TError,
+        {data: UserBatchPatchCmd},
+        TContext
+      > => {
+
+      const mutationOptions = getPutUserBatchMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
+ * 
+
 **权限:** `iam:user:list`
  */
 export const getGetUserUrl = (params?: GetUserParams,) => {
@@ -416,9 +630,9 @@ export const getGetUserUrl = (params?: GetUserParams,) => {
   return stringifiedParams.length > 0 ? `/api/v1/users?${stringifiedParams}` : `/api/v1/users`
 }
 
-export const getUser = async (params?: GetUserParams, options?: RequestInit): Promise<PageResultUserVo> => {
+export const getUser = async (params?: GetUserParams, options?: RequestInit): Promise<PageResultUserListVo> => {
   
-  return customInstance<PageResultUserVo>(getGetUserUrl(params),
+  return customInstance<PageResultUserListVo>(getGetUserUrl(params),
   {      
     ...options,
     method: 'GET'

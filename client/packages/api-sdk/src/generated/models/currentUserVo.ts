@@ -9,8 +9,7 @@
 export interface CurrentUserVo {
   userId: number;
   username: string;
-  /** @nullable */
-  deptId: number | null;
+  deptId: number;
   permissions: string[];
   roles: string[];
   isAdmin: boolean;

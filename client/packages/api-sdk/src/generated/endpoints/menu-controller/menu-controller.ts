@@ -22,6 +22,7 @@ import type {
 import type {
   CurrentUserMenuVo,
   MenuCreateCmd,
+  MenuUpdateCmd,
   MenuVo
 } from '../../models';
 
@@ -33,6 +34,221 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
+ * 
+
+**权限:** `iam:menu:detail`
+ */
+export const getGetMenuByIdUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/menus/${id}`
+}
+
+export const getMenuById = async (id: number, options?: RequestInit): Promise<MenuVo> => {
+  
+  return customInstance<MenuVo>(getGetMenuByIdUrl(id),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getGetMenuByIdQueryKey = (id?: number,) => {
+    return [
+    `/api/v1/menus/${id}`
+    ] as const;
+    }
+
+    
+export const getGetMenuByIdQueryOptions = <TData = Awaited<ReturnType<typeof getMenuById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMenuById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMenuByIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMenuById>>> = ({ signal }) => getMenuById(id, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMenuById>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMenuByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getMenuById>>>
+export type GetMenuByIdQueryError = unknown
+
+
+
+export function useGetMenuById<TData = Awaited<ReturnType<typeof getMenuById>>, TError = unknown>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMenuById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMenuByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 
+
+**权限:** `iam:menu:update`
+ */
+export const getPutMenuByIdUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/menus/${id}`
+}
+
+export const putMenuById = async (id: number,
+    menuUpdateCmd: MenuUpdateCmd, options?: RequestInit): Promise<MenuVo> => {
+  
+  return customInstance<MenuVo>(getPutMenuByIdUrl(id),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      menuUpdateCmd,)
+  }
+);}
+
+
+
+
+export const getPutMenuByIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putMenuById>>, TError,{id: number;data: MenuUpdateCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putMenuById>>, TError,{id: number;data: MenuUpdateCmd}, TContext> => {
+
+const mutationKey = ['putMenuById'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putMenuById>>, {id: number;data: MenuUpdateCmd}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putMenuById(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutMenuByIdMutationResult = NonNullable<Awaited<ReturnType<typeof putMenuById>>>
+    export type PutMenuByIdMutationBody = MenuUpdateCmd
+    export type PutMenuByIdMutationError = unknown
+
+    export const usePutMenuById = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putMenuById>>, TError,{id: number;data: MenuUpdateCmd}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putMenuById>>,
+        TError,
+        {id: number;data: MenuUpdateCmd},
+        TContext
+      > => {
+
+      const mutationOptions = getPutMenuByIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
+ * 
+
+**权限:** `iam:menu:delete`
+ */
+export const getDeleteMenuByIdUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/menus/${id}`
+}
+
+export const deleteMenuById = async (id: number, options?: RequestInit): Promise<void> => {
+  
+  return customInstance<void>(getDeleteMenuByIdUrl(id),
+  {      
+    ...options,
+    method: 'DELETE'
+    
+    
+  }
+);}
+
+
+
+
+export const getDeleteMenuByIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMenuById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMenuById>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteMenuById'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMenuById>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteMenuById(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMenuByIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMenuById>>>
+    
+    export type DeleteMenuByIdMutationError = unknown
+
+    export const useDeleteMenuById = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMenuById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMenuById>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+
+      const mutationOptions = getDeleteMenuByIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    /**
  * 
 
 **权限:** `iam:menu:list`
@@ -174,150 +390,6 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
 
       const mutationOptions = getPostMenuMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    /**
- * 
-
-**权限:** `iam:menu:detail`
- */
-export const getGetMenuByIdUrl = (id: number,) => {
-
-
-  
-
-  return `/api/v1/menus/${id}`
-}
-
-export const getMenuById = async (id: number, options?: RequestInit): Promise<MenuVo> => {
-  
-  return customInstance<MenuVo>(getGetMenuByIdUrl(id),
-  {      
-    ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
-
-export const getGetMenuByIdQueryKey = (id?: number,) => {
-    return [
-    `/api/v1/menus/${id}`
-    ] as const;
-    }
-
-    
-export const getGetMenuByIdQueryOptions = <TData = Awaited<ReturnType<typeof getMenuById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMenuById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetMenuByIdQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMenuById>>> = ({ signal }) => getMenuById(id, { signal, ...requestOptions });
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMenuById>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetMenuByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getMenuById>>>
-export type GetMenuByIdQueryError = unknown
-
-
-
-export function useGetMenuById<TData = Awaited<ReturnType<typeof getMenuById>>, TError = unknown>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMenuById>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetMenuByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * 
-
-**权限:** `iam:menu:delete`
- */
-export const getDeleteMenuByIdUrl = (id: number,) => {
-
-
-  
-
-  return `/api/v1/menus/${id}`
-}
-
-export const deleteMenuById = async (id: number, options?: RequestInit): Promise<void> => {
-  
-  return customInstance<void>(getDeleteMenuByIdUrl(id),
-  {      
-    ...options,
-    method: 'DELETE'
-    
-    
-  }
-);}
-
-
-
-
-export const getDeleteMenuByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMenuById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteMenuById>>, TError,{id: number}, TContext> => {
-
-const mutationKey = ['deleteMenuById'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMenuById>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
-
-          return  deleteMenuById(id,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteMenuByIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMenuById>>>
-    
-    export type DeleteMenuByIdMutationError = unknown
-
-    export const useDeleteMenuById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMenuById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof deleteMenuById>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getDeleteMenuByIdMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

@@ -20,17 +20,23 @@ import type {
 
 import type {
   PageResultRoleVo,
+  PageResultUserVo,
+  RoleMenusVo,
   RoleVo
 } from '../../models';
 
 
-export const getGetRoleByIdResponseMock = (overrideResponse: Partial< RoleVo > = {}): RoleVo => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), remark: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+export const getGetRoleByIdResponseMock = (overrideResponse: Partial< RoleVo > = {}): RoleVo => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.string.alpha({length: {min: 10, max: 20}}), remark: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
 
-export const getPutRoleByIdResponseMock = (overrideResponse: Partial< RoleVo > = {}): RoleVo => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), remark: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+export const getPutRoleByIdResponseMock = (overrideResponse: Partial< RoleVo > = {}): RoleVo => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.string.alpha({length: {min: 10, max: 20}}), remark: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
 
-export const getGetRoleResponseMock = (overrideResponse: Partial< PageResultRoleVo > = {}): PageResultRoleVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), remark: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
+export const getGetRoleByIdMenuResponseMock = (overrideResponse: Partial< RoleMenusVo > = {}): RoleMenusVo => ({menuIds: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.number.int({min: undefined, max: undefined}))), ...overrideResponse})
 
-export const getPostRoleResponseMock = (overrideResponse: Partial< RoleVo > = {}): RoleVo => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), remark: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+export const getGetRoleResponseMock = (overrideResponse: Partial< PageResultRoleVo > = {}): PageResultRoleVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.string.alpha({length: {min: 10, max: 20}}), remark: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
+
+export const getPostRoleResponseMock = (overrideResponse: Partial< RoleVo > = {}): RoleVo => ({id: faker.number.int({min: undefined, max: undefined}), name: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 10, max: 20}}), dataScope: faker.string.alpha({length: {min: 10, max: 20}}), remark: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.number.int({min: undefined, max: undefined}), sortOrder: faker.number.int({min: undefined, max: undefined}), createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+
+export const getGetRoleByIdMemberResponseMock = (overrideResponse: Partial< PageResultUserVo > = {}): PageResultUserVo => ({content: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.int({min: undefined, max: undefined}), username: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), nickname: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), deptId: faker.number.int({min: undefined, max: undefined}), status: faker.number.int({min: undefined, max: undefined}), mustChangePassword: faker.datatype.boolean(), passwordUpdatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`, updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`})), undefined]), totalElements: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), totalPages: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), page: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), size: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ...overrideResponse})
 
 
 export const getGetRoleByIdMockHandler = (overrideResponse?: RoleVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<RoleVo> | RoleVo), options?: RequestHandlerOptions) => {
@@ -63,6 +69,18 @@ export const getDeleteRoleByIdMockHandler = (overrideResponse?: void | ((info: P
     return new HttpResponse(null,
       { status: 204,
         
+      })
+  }, options)
+}
+
+export const getGetRoleByIdMenuMockHandler = (overrideResponse?: RoleMenusVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<RoleMenusVo> | RoleMenusVo), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/roles/:id/menus', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetRoleByIdMenuResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
       })
   }, options)
 }
@@ -100,11 +118,25 @@ export const getPostRoleMockHandler = (overrideResponse?: RoleVo | ((info: Param
       })
   }, options)
 }
+
+export const getGetRoleByIdMemberMockHandler = (overrideResponse?: PageResultUserVo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PageResultUserVo> | PageResultUserVo), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/roles/:id/members', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetRoleByIdMemberResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
 export const getRoleControllerMock = () => [
   getGetRoleByIdMockHandler(),
   getPutRoleByIdMockHandler(),
   getDeleteRoleByIdMockHandler(),
+  getGetRoleByIdMenuMockHandler(),
   getPutRoleByIdMenuMockHandler(),
   getGetRoleMockHandler(),
-  getPostRoleMockHandler()
+  getPostRoleMockHandler(),
+  getGetRoleByIdMemberMockHandler()
 ]

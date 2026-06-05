@@ -8,17 +8,12 @@
 
 export interface MenuVo {
   id: number;
-  /** @nullable */
-  parentId: number | null;
+  parentId: number;
   name: string;
-  /** @nullable */
-  permissionCode: string | null;
+  permissionCode: string;
   menuType: string;
-  /** @nullable */
-  icon: string | null;
-  /** @nullable */
-  sortOrder: number | null;
-  /** @nullable */
-  visible: boolean | null;
+  icon: string;
+  sortOrder: number;
+  visible: boolean;
   children: MenuVo[];
 }

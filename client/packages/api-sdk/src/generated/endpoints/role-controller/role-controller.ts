@@ -20,9 +20,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  GetRoleByIdMemberParams,
   GetRoleParams,
   PageResultRoleVo,
+  PageResultUserVo,
   RoleCreateCmd,
+  RoleMenusVo,
   RoleUpdateCmd,
   RoleVo
 } from '../../models';
@@ -250,6 +253,81 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(mutationOptions);
     }
     /**
+ * 
+
+**权限:** `iam:role:detail`
+ */
+export const getGetRoleByIdMenuUrl = (id: number,) => {
+
+
+  
+
+  return `/api/v1/roles/${id}/menus`
+}
+
+export const getRoleByIdMenu = async (id: number, options?: RequestInit): Promise<RoleMenusVo> => {
+  
+  return customInstance<RoleMenusVo>(getGetRoleByIdMenuUrl(id),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getGetRoleByIdMenuQueryKey = (id?: number,) => {
+    return [
+    `/api/v1/roles/${id}/menus`
+    ] as const;
+    }
+
+    
+export const getGetRoleByIdMenuQueryOptions = <TData = Awaited<ReturnType<typeof getRoleByIdMenu>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoleByIdMenu>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRoleByIdMenuQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoleByIdMenu>>> = ({ signal }) => getRoleByIdMenu(id, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRoleByIdMenu>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRoleByIdMenuQueryResult = NonNullable<Awaited<ReturnType<typeof getRoleByIdMenu>>>
+export type GetRoleByIdMenuQueryError = unknown
+
+
+
+export function useGetRoleByIdMenu<TData = Awaited<ReturnType<typeof getRoleByIdMenu>>, TError = unknown>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoleByIdMenu>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRoleByIdMenuQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
  * 
 
 **权限:** `iam:role:assignMenu`
@@ -480,4 +558,98 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return useMutation(mutationOptions);
     }
+    /**
+ * 
+
+**权限:** `iam:role:viewMembers`
+ */
+export const getGetRoleByIdMemberUrl = (id: number,
+    params?: GetRoleByIdMemberParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["sort"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : v.toString());
+      });
+      return;
+    }
+      
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/roles/${id}/members?${stringifiedParams}` : `/api/v1/roles/${id}/members`
+}
+
+export const getRoleByIdMember = async (id: number,
+    params?: GetRoleByIdMemberParams, options?: RequestInit): Promise<PageResultUserVo> => {
+  
+  return customInstance<PageResultUserVo>(getGetRoleByIdMemberUrl(id,params),
+  {      
+    ...options,
+    method: 'GET'
     
+    
+  }
+);}
+
+
+
+
+
+export const getGetRoleByIdMemberQueryKey = (id?: number,
+    params?: GetRoleByIdMemberParams,) => {
+    return [
+    `/api/v1/roles/${id}/members`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetRoleByIdMemberQueryOptions = <TData = Awaited<ReturnType<typeof getRoleByIdMember>>, TError = unknown>(id: number,
+    params?: GetRoleByIdMemberParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoleByIdMember>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRoleByIdMemberQueryKey(id,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoleByIdMember>>> = ({ signal }) => getRoleByIdMember(id,params, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRoleByIdMember>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRoleByIdMemberQueryResult = NonNullable<Awaited<ReturnType<typeof getRoleByIdMember>>>
+export type GetRoleByIdMemberQueryError = unknown
+
+
+
+export function useGetRoleByIdMember<TData = Awaited<ReturnType<typeof getRoleByIdMember>>, TError = unknown>(
+ id: number,
+    params?: GetRoleByIdMemberParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoleByIdMember>>, TError, TData>, request?: SecondParameter<typeof customInstance>}
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRoleByIdMemberQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
