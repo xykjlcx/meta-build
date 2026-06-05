@@ -4,6 +4,7 @@
 package com.metabuild.schema;
 
 
+import com.metabuild.schema.tables.BizExam;
 import com.metabuild.schema.tables.BizNotice;
 import com.metabuild.schema.tables.BizNoticeAttachment;
 import com.metabuild.schema.tables.BizNoticeRecipient;
@@ -50,6 +51,11 @@ public class Public extends SchemaImpl {
      * The reference instance of <code>public</code>
      */
     public static final Public PUBLIC = new Public();
+
+    /**
+     * 试卷管理
+     */
+    public final BizExam BIZ_EXAM = BizExam.BIZ_EXAM;
 
     /**
      * 通知公告
@@ -192,6 +198,7 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            BizExam.BIZ_EXAM,
             BizNotice.BIZ_NOTICE,
             BizNoticeAttachment.BIZ_NOTICE_ATTACHMENT,
             BizNoticeRecipient.BIZ_NOTICE_RECIPIENT,

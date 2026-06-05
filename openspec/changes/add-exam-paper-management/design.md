@@ -39,10 +39,10 @@ meta-build 当前唯一的业务模块样本是 `business-notice`（M5 canonical
 
 ### D2：试卷与 PDF 解耦，exam 持 `file_id`（不在 exam 存文件）
 
-- **选择**：`biz_exam.file_id BIGINT NULL` 指向 `mb_file_metadata.id`。上传走前端文件上传组件 → `platform-file` 上传端点拿到 fileId → 创建/更新试卷时带上 fileId。
-- **理由**：platform-file 已解决存储/去重/校验；解耦让试卷模块聚焦主数据，也验证 platform 复用链路（本模块作为 canonical reference 的价值之一）。
-- **备选**：exam 模块自管文件存储 —— 否决，重复造轮子且违背"复用平台能力"的样本意图。
-- **跨模块依赖**：`business-exam` 依赖 `platform-file` 的 `api`（用 `FileApi` 校验 fileId 是否存在/拿元数据），符合"业务依赖平台 api 包"的方向。
+- **选择**：`biz_exam.file_id BIGINT NULL` 软引用 `mb_file_metadata.id`。上传走前端文件上传组件 → `platform-file` 上传端点拿到 fileId → 创建/更新试卷时带上 fileId。文件名/大小通过 Repository **LEFT JOIN `mb_file_metadata`**（mb-schema 生成的 `MB_FILE_METADATA` 表）取得。
+- **理由**：platform-file 已解决存储/去重/校验；解耦让试卷模块聚焦主数据，也验证 platform 复用链路（canonical reference 价值之一）。
+- **备选**：exam 模块自管文件存储 —— 否决，重复造轮子。
+- **实现修正（2026-06-06 读码纠偏，[[spec-assumes-existing-code-supports]]）**：原 v1 设计写"依赖 platform-file 的 `FileApi` 校验 fileId"是错的——**platform-file 的 api 包没有 FileApi**（只有 FileStorage/FileErrorCodes/vo）。实测 business-notice 的真实模式是：**只存 file_id（软引用，无 FK、无存在性校验），用 LEFT JOIN `mb_file_metadata` 取文件名**。exam 照此模式：**不依赖 platform-file Maven 模块、无 FileApi、无 fileNotFound 预校验**（fileId 来自上传必有效；不存在则 LEFT JOIN 文件名为 null，不报错）。仅依赖 mb-schema 生成的 `MB_FILE_METADATA` 表做 JOIN。
 
 ### D3：PDF 在线查看 = 新增 inline 端点 + 前端 iframe（不引 PDF 库）
 

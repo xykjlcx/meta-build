@@ -166,6 +166,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- business-exam -->
+            <dependency>
+                <groupId>com.metabuild</groupId>
+                <artifactId>business-exam</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- Lombok -->
             <dependency>
                 <groupId>org.projectlombok</groupId>

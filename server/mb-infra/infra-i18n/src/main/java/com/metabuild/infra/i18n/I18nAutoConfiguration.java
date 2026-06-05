@@ -34,6 +34,7 @@ public class I18nAutoConfiguration {
                 "classpath:messages/iam",
                 "classpath:messages/file",
                 "classpath:messages/notice",
+                "classpath:messages/exam",
                 "classpath:messages/notification",
                 "classpath:messages/dict",
                 "classpath:messages/config"

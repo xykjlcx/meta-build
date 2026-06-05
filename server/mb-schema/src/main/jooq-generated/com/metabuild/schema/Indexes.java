@@ -4,6 +4,7 @@
 package com.metabuild.schema;
 
 
+import com.metabuild.schema.tables.BizExam;
 import com.metabuild.schema.tables.BizNotice;
 import com.metabuild.schema.tables.BizNoticeAttachment;
 import com.metabuild.schema.tables.BizNoticeRecipient;
@@ -46,6 +47,10 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+    public static final Index IDX_EXAM_FILE = Internal.createIndex(DSL.name("idx_exam_file"), BizExam.BIZ_EXAM, new OrderField[] { BizExam.BIZ_EXAM.FILE_ID }, false);
+    public static final Index IDX_EXAM_TENANT_CREATED = Internal.createIndex(DSL.name("idx_exam_tenant_created"), BizExam.BIZ_EXAM, new OrderField[] { BizExam.BIZ_EXAM.TENANT_ID, BizExam.BIZ_EXAM.CREATED_AT.desc() }, false);
+    public static final Index IDX_EXAM_TENANT_DEPT = Internal.createIndex(DSL.name("idx_exam_tenant_dept"), BizExam.BIZ_EXAM, new OrderField[] { BizExam.BIZ_EXAM.TENANT_ID, BizExam.BIZ_EXAM.OWNER_DEPT_ID }, false);
+    public static final Index IDX_EXAM_TENANT_STATUS = Internal.createIndex(DSL.name("idx_exam_tenant_status"), BizExam.BIZ_EXAM, new OrderField[] { BizExam.BIZ_EXAM.TENANT_ID, BizExam.BIZ_EXAM.STATUS }, false);
     public static final Index IDX_FILE_SHA256 = Internal.createIndex(DSL.name("idx_file_sha256"), MbFileMetadata.MB_FILE_METADATA, new OrderField[] { MbFileMetadata.MB_FILE_METADATA.SHA256 }, false);
     public static final Index IDX_FILE_UPLOADER = Internal.createIndex(DSL.name("idx_file_uploader"), MbFileMetadata.MB_FILE_METADATA, new OrderField[] { MbFileMetadata.MB_FILE_METADATA.TENANT_ID, MbFileMetadata.MB_FILE_METADATA.UPLOADER_ID }, false);
     public static final Index IDX_IAM_DEPT_PARENT = Internal.createIndex(DSL.name("idx_iam_dept_parent"), MbIamDept.MB_IAM_DEPT, new OrderField[] { MbIamDept.MB_IAM_DEPT.TENANT_ID, MbIamDept.MB_IAM_DEPT.PARENT_ID }, false);

@@ -47,10 +47,10 @@
 - **WHEN** 用户提交名称为空的创建请求
 - **THEN** 系统返回 400 ProblemDetail（校验失败），不创建记录
 
-#### Scenario: 关联的文件不存在
+#### Scenario: 关联的文件为软引用（不做存在性预校验）
 
 - **WHEN** 用户提交的 fileId 在 platform-file 中不存在
-- **THEN** 系统返回 ProblemDetail（错误码 `exam.fileNotFound`），不创建记录
+- **THEN** 系统仍创建试卷记录（fileId 为软引用，对齐 business-notice 既有模式），详情查询时 LEFT JOIN mb_file_metadata 得到的文件名为 null；fileId 由前端上传流程保证有效，不做后端存在性预校验
 
 ### Requirement: 更新试卷
 
@@ -82,12 +82,12 @@
 
 ### Requirement: 试卷 PDF 在线查看
 
-系统 SHALL 支持在浏览器内在线查看试卷关联的 PDF，而非强制下载。前端 MUST 通过 platform-file 的内联查看端点在 `<iframe>` 中嵌入渲染。查看操作 MUST 校验 `exam:exam:view` 权限。
+系统 SHALL 支持在浏览器内在线查看试卷关联的 PDF，而非强制下载。因项目为 Bearer header 鉴权（iframe 直链带不上 token），前端 MUST 通过 api-sdk（带 token）fetch 内联查看端点取 blob，再以 `URL.createObjectURL` 喂 `<iframe>`/`<object>` 渲染。查看入口由 `exam:exam:detail`（能看试卷即可看其 PDF）+ 文件层 `file:file:view` 共同把关（去除冗余的 exam:exam:view，无独立 exam view 端点）。
 
 #### Scenario: 在线查看试卷 PDF
 
-- **WHEN** 拥有 `exam:exam:view` 权限的用户在试卷列表点击"查看"，且该试卷已关联 PDF
-- **THEN** 前端打开预览 Dialog，在 `<iframe>` 内通过 `/api/v1/files/{fileId}/view` 加载并由浏览器原生 PDF 查看器内联渲染该 PDF
+- **WHEN** 拥有 `exam:exam:detail` 与 `file:file:view` 权限的用户在试卷列表点击"查看"，且该试卷已关联 PDF
+- **THEN** 前端经 api-sdk 带 token fetch `/api/v1/files/{fileId}/view` 得到 PDF blob，`URL.createObjectURL` 后在预览 Dialog 的 `<iframe>` 内由浏览器原生 PDF 查看器内联渲染
 
 #### Scenario: 试卷未关联 PDF
 

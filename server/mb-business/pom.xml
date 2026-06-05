@@ -17,5 +17,6 @@
 
     <modules>
         <module>business-notice</module>
+        <module>business-exam</module>
     </modules>
 </project>

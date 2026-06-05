@@ -4,6 +4,7 @@
 package com.metabuild.schema;
 
 
+import com.metabuild.schema.tables.BizExam;
 import com.metabuild.schema.tables.BizNotice;
 import com.metabuild.schema.tables.BizNoticeAttachment;
 import com.metabuild.schema.tables.BizNoticeRecipient;
@@ -36,6 +37,11 @@ import com.metabuild.schema.tables.MbUserWechatBinding;
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
+
+    /**
+     * 试卷管理
+     */
+    public static final BizExam BIZ_EXAM = BizExam.BIZ_EXAM;
 
     /**
      * 通知公告

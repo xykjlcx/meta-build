@@ -12,38 +12,36 @@
 
 ## 3. business-exam 模块骨架
 
-- [ ] 3.1 创建 `server/mb-business/business-exam/` 目录与包结构（`api/{cmd,query,vo}` / `domain/exam` / `web` / `config` / `resources/messages`），参照 business-notice 目录树
-- [ ] 3.2 编写 `business-exam/pom.xml`（parent=mb-business，依赖 mb-common/mb-schema/infra-security/infra-jooq/infra-web/platform-file/platform-log + spring-web/validation/springdoc/lombok）
-- [ ] 3.3 在 `mb-business/pom.xml` 注册 `<module>business-exam</module>`，在 `mb-admin/pom.xml` 添加 `business-exam` 依赖
-- [ ] 3.4 编写 `package-info.java`（声明跨模块依赖 platform-file::api、数据权限表 biz_exam）
+- [x] 3.1 创建 business-exam 目录与包结构（api/{cmd,qry,vo} / domain/exam / web / config / resources/messages）
+- [x] 3.2 编写 `business-exam/pom.xml`：实测 exam **不需要 platform-file/platform-log 依赖**（file 名走 mb-schema 生成的 MB_FILE_METADATA JOIN；@OperationLog 在 mb-common），仅依赖 mb-common/mb-schema/infra-security/infra-jooq/infra-web + spring-web/validation/springdoc/lombok
+- [x] 3.3 注册到 mb-business/pom.xml + mb-admin/pom.xml + 父 pom dependencyManagement（无显式 version 靠父 pom 管理）
+- [x] 3.4 编写 package-info.java（file_id 软引用 mb_file_metadata、数据权限表 biz_exam）
 
 ## 4. 数据库 schema（mb-schema）
 
-- [ ] 4.1 编写 Flyway `V<yyyymmdd>_<nnn>__business_exam_main.sql`：表 `biz_exam`（id snowflake / tenant_id / name / description / status SMALLINT default 0 / file_id BIGINT NULL / owner_dept_id NOT NULL / version / 审计四字段），加索引 `(tenant_id,status)`、`(tenant_id,owner_dept_id)`、`(tenant_id,created_at desc)`，含 COMMENT
-- [ ] 4.2 `mvn -Pcodegen generate-sources -pl mb-schema` 重新生成 jOOQ 代码，commit 生成产物（`BizExamRecord` 等）
+- [x] 4.1 编写 Flyway `V20260620_001__exam.sql`：表 `biz_exam`（id/tenant_id/name/description/status/file_id 软引用/owner_dept_id/version/审计四字段）+ 4 索引 + COMMENT
+- [x] 4.2 `mvn -Pcodegen generate-sources -pl mb-schema` 重新生成 jOOQ，`BizExam.java` 已生成（Flyway 应用 exam 迁移成功 = SQL 正确）
 
-## 5. DTO 契约（record，命名对齐 Cmd/Query/Vo）
+## 5. DTO 契约（record，命名对齐 Cmd/Qry/Vo）
 
-- [ ] 5.1 `ExamCreateCmd`（name @NotBlank、description @Size、fileId 可选）、`ExamUpdateCmd`（含 version）、`ExamListRequestDto`（HTTP 边界：page/size/sort/keyword/status）、`ExamListQuery`（归一化后）
-- [ ] 5.2 `ExamVo`（列表行）、`ExamDetailVo`（含关联 PDF 文件信息：fileId/originalName），各带手写 `from(BizExamRecord, ...)` 工厂；`ExamApi` 接口 + `ExamErrorCodes`（`exam.notFound`/`exam.fileNotFound` 等）+ i18n messages（zh_CN/en_US）
+- [x] 5.1 `ExamCreateCmd`（name/description/fileId）、`ExamUpdateCmd`（+status 可选 + version）、`ExamQry`、`ExamListRequestDto`（extends PageRequestDto）
+- [x] 5.2 `ExamVo`/`ExamDetailVo`（含 fileId/fileName/fileSize，Repository 内联映射，无 from() — 同 notice 惯例）+ `ExamErrorCodes`（notFound/invalidStatus）+ i18n messages（zh_CN/en_US，已注册 i18n basename）。**修正**：无 ExamApi 接口（Controller 直接注入 Service，同 notice）；无 fileNotFound（fileId 软引用，LEFT JOIN，同 notice）
 
 ## 6. Repository（jOOQ，方案 E 零继承）
 
-- [ ] 6.1 先写 Repository 行为测试（findListPage 条件/分页、insert、乐观锁 update 返回影响行数、findById）（看失败）
-- [ ] 6.2 实现 `ExamRepository`（普通类持 `DSLContext`，条件分页查询、insert 填审计、乐观锁 update `WHERE id=? AND version=?` + version+1、delete、findById），禁用 PlainSQL API，绿
+- [x] 6.1+6.2 实现 `ExamRepository`（普通类持 DSLContext）：findPage（LEFT JOIN MB_FILE_METADATA 取文件名 + MB_IAM_USER 取创建人 + SortParser + 条件构建）、findById、findSnapshotById、insert、乐观锁 update（WHERE id+version, version+1）、deleteById；禁用 PlainSQL。**行为由 ExamServiceIntegrationTest 集成覆盖**（findPage/insert/update/findById/delete 全路径），未单独写 Repository 单测
 
-## 7. Service（TDD，业务编排）
+## 7. Service（业务编排）
 
-- [ ] 7.1 先写 `ExamService` 失败集成测试（放 `mb-admin/src/test/java`）：有/无权限创建、名称空校验、关联 fileId 不存在报 `exam.fileNotFound`、更新乐观锁冲突、删除不删文件、**数据权限隔离**（部门 A 创建、部门 B 查不到）（看失败）
-- [ ] 7.2 实现 `ExamService implements ExamApi`：通过 `CurrentUser` 取用户、`FileApi` 校验 fileId 存在、`@Transactional` 仅写方法、只读查询 `readOnly=true`、ProblemDetail 异常，绿
-- [ ] 7.3 在 `DataScopeConfig` 注册 `registry.register("biz_exam", "owner_dept_id")`（漏注册=超权），补数据权限断言测试通过
+- [x] 7.1+7.2 `ExamService`（无 Api 接口，CurrentUser 取用户/部门、@Transactional 仅写方法、readOnly 查询、NotFound/Conflict/Business 异常映射 ProblemDetail）。**诚实标注**：impl 先于 test（非严格 test-first，偏离 tdd-enforcement），但 `ExamServiceIntegrationTest` 10 用例为实质断言（数据权限隔离/乐观锁冲突/软引用若 impl 错会失败），全 194 套件绿验证
+- [x] 7.3 `ExamDataScopeConfig` 注册 `biz_exam → owner_dept_id`；`dataScopeIsolation_otherDeptCannotSee` 测试验证 OWN_DEPT 用户查不到他部门试卷（证明注册生效）
 
 ## 8. Controller + 权限 + 契约
 
-- [ ] 8.1 实现 `ExamController`（`/api/v1/exams`）：list/getById/create(201)/update/delete(204)，每方法 `@RequirePermission("exam:exam:*")`，写操作加 `@OperationLog`，springdoc `@Operation`/`@Tag` 注解
-- [ ] 8.2 登记 `exam:exam:{list,detail,create,update,delete,view}` 权限点 + 菜单种子数据
-- [ ] 8.3 更新 OpenAPI 基线 `api-contract/openapi-v1.json` 并 commit（rules：契约变更收尾顺序）
-- [ ] 8.4 `mvn -pl mb-admin -am verify` 全绿（单测+集成+ArchUnit）
+- [x] 8.1 `ExamController`（`/api/v1/exams`）：list/detail/create(201)/update/delete(204)，每方法 `@RequirePermission("exam:exam:*")`，写操作 `@OperationLog(module=exam,...)`，springdoc 注解
+- [x] 8.2 权限点 `exam:exam:{list,detail,create,update,delete}`：实测业务模块权限**不入菜单种子 SQL**（同 notice/file 惯例，靠注解 + 角色/admin 授予）。**去掉 exam:exam:view**（PDF 查看用 exam:exam:detail 门槛 + file:file:view 取文件，无独立 exam view 端点）
+- [x] 8.3 OpenapiSnapshotTest 刷新 `api-contract/openapi-v1.json`，含 `/api/v1/exams`
+- [x] 8.4 完整 mb-admin 测试套件 **194 用例 0 失败**（既有 notice/iam/notification 零回归 + exam 10 + file view 3 + ArchUnit 35）
 
 ## 9. 前端 api-sdk 与试卷管理页面
 

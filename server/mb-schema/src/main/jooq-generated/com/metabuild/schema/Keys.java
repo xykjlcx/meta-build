@@ -4,6 +4,7 @@
 package com.metabuild.schema;
 
 
+import com.metabuild.schema.tables.BizExam;
 import com.metabuild.schema.tables.BizNotice;
 import com.metabuild.schema.tables.BizNoticeAttachment;
 import com.metabuild.schema.tables.BizNoticeRecipient;
@@ -29,6 +30,7 @@ import com.metabuild.schema.tables.MbNotificationDeliveryLog;
 import com.metabuild.schema.tables.MbNotificationLog;
 import com.metabuild.schema.tables.MbNotificationRead;
 import com.metabuild.schema.tables.MbUserWechatBinding;
+import com.metabuild.schema.tables.records.BizExamRecord;
 import com.metabuild.schema.tables.records.BizNoticeAttachmentRecord;
 import com.metabuild.schema.tables.records.BizNoticeRecipientRecord;
 import com.metabuild.schema.tables.records.BizNoticeRecord;
@@ -73,6 +75,7 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<BizExamRecord> BIZ_EXAM_PKEY = Internal.createUniqueKey(BizExam.BIZ_EXAM, DSL.name("biz_exam_pkey"), new TableField[] { BizExam.BIZ_EXAM.ID }, true);
     public static final UniqueKey<BizNoticeRecord> BIZ_NOTICE_PKEY = Internal.createUniqueKey(BizNotice.BIZ_NOTICE, DSL.name("biz_notice_pkey"), new TableField[] { BizNotice.BIZ_NOTICE.ID }, true);
     public static final UniqueKey<BizNoticeAttachmentRecord> BIZ_NOTICE_ATTACHMENT_PKEY = Internal.createUniqueKey(BizNoticeAttachment.BIZ_NOTICE_ATTACHMENT, DSL.name("biz_notice_attachment_pkey"), new TableField[] { BizNoticeAttachment.BIZ_NOTICE_ATTACHMENT.ID }, true);
     public static final UniqueKey<BizNoticeRecipientRecord> BIZ_NOTICE_RECIPIENT_PKEY = Internal.createUniqueKey(BizNoticeRecipient.BIZ_NOTICE_RECIPIENT, DSL.name("biz_notice_recipient_pkey"), new TableField[] { BizNoticeRecipient.BIZ_NOTICE_RECIPIENT.ID }, true);
