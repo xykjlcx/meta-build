@@ -88,5 +88,5 @@ meta-build 当前唯一的业务模块样本是 `business-notice`（M5 canonical
 ## Open Questions
 
 - **OQ1（已定论，2026-06-06 实测）**：项目是 **Bearer header 鉴权**——`application.yml` Sa-Token `token-name: Authorization` + `token-prefix: Bearer`；前端 `api-sdk/interceptors/auth.ts` 用 `getToken()` 写 `Authorization: Bearer ${token}` header（非 cookie）。因此 `<iframe src="/.../view">` 由浏览器直接发起、**带不上 Authorization header → 必 401**。**结论：PDF 在线查看采用 fetch-blob 方案**——前端经 api-sdk（带 token）GET view 端点拿 blob → `URL.createObjectURL(blob)` → 喂 `<iframe>`/`<object>` 渲染；组件卸载时 `revokeObjectURL` 释放。iframe 直链方案废弃（R1 落地）。
-- **OQ2**：试卷是否需要"分类/科目"维度？本期按最小（仅 name/description/status/file_id）。若用户需要分类筛选，加 `category` 字段（一处 Flyway + DTO + 列表筛选）。→ 默认不做，留待用户确认。
-- **OQ3**：是否需要发布/归档的专用端点 + 领域事件（参照 notice 的 publish）？本期按普通 status update 处理。→ 默认最小，按需升级。
+- **OQ2（已定，2026-06-06）**：试卷未加"分类/科目"维度——本期按最小实现（name/description/status/file_id）。如需分类筛选，后续加 `category` 字段（一处 Flyway + DTO + 列表筛选）。
+- **OQ3（已定，2026-06-06）**：未做发布/归档专用端点 + 领域事件——状态切换走 update 端点（ExamUpdateCmd.status，校验 0/1/2）。无独立 publish 端点、无 ExamPublishedEvent。如需发布副作用（通知/快照）再升级。

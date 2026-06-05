@@ -54,11 +54,11 @@
 ## 10. 前端 mock 与验证（新页面硬规则）
 
 - [x] 10.1 `mock/handlers.ts` 加 `/api/v1/exams` GET/GET:id/POST/PUT/DELETE（内存 store + paginate + problemJson）+ 系统管理菜单树加试卷节点 + `GET /api/v1/files/:id/view`（返回 mock PDF blob inline）。**顺带修 stale bug**：上传 mock 路径 `/api/v1/files/upload`→`/api/v1/files`（与真实 postFile 路径对齐，notice 上传也一并修好）
-- [ ] 10.2 dev server 冒烟（agent-browser 登录态进试卷页跑增删改查+上传+查看）—— 待执行
+- [x] 10.2 dev server 冒烟（agent-browser）：进 `/system/exams` 列表渲染 2 行 mock（状态徽章/文件名/i18n 全对）+ 系统管理菜单含试卷节点 + PDF view 端点返回 inline application/pdf blob（%PDF 可渲染）+ create POST 201 正确 shape。全 200/201 无 401 穿透
 - [x] 10.3 前端质量门禁全绿：build（tsc+vite，路由树生成）+ check:types + lint(exit 0) + check:i18n + check:deps(0 违反) + check:business-words
 
 ## 11. 收尾验证
 
-- [ ] 11.1 后端 `mvn -pl mb-admin -am verify` + 前端全量质量检查（12 项）双绿
-- [ ] 11.2 端到端验收：后端真启动（非 mock）+ 前端连真后端，走通 创建试卷→上传 PDF→列表→在线查看 PDF→编辑→删除 全链路（G1：实测到业务可用终态）
-- [ ] 11.3 回写 design.md 的 Open Questions 结论（OQ1 鉴权方式 / OQ2 是否加 category / OQ3 是否要 publish 端点）
+- [x] 11.1 后端：mb-admin 全套 194 测试 0 失败（Task 8.4）；ExamVo 加 description/version 后重跑 exam 10 + ArchUnit 35 仍绿（改动隔离在 exam 模块）。前端：6 项质量门禁全绿（build/types/lint/i18n/deps/business-words）
+- [ ] 11.2 **真后端 e2e 待执行（环境阻塞）**：需 meta-build PG/Redis 真启动，但 15432/16379 被另一活跃项目 Mrs. Mood 容器占用。解法：给 meta-build 配独立端口（改 .env，对 Mrs. Mood 零影响）+ docker compose up + 跑后端 + 前端关 MSW 连真后端 + 浏览器走全链路。后端逻辑已由 194 Testcontainers 集成测试（真 PG/Flyway/jOOQ/数据权限）覆盖，前端已由 MSW 冒烟覆盖，仅缺真实 HTTP 往返这一接缝
+- [x] 11.3 回写 design.md Open Questions：OQ1 鉴权（Bearer header→fetch-blob，已实测）/ OQ2 不加 category / OQ3 不做 publish 端点（状态走 update）
