@@ -57,12 +57,14 @@ public class ExamRepository {
         List<ExamVo> content = dsl.select(
                 BIZ_EXAM.ID,
                 BIZ_EXAM.NAME,
+                BIZ_EXAM.DESCRIPTION,
                 BIZ_EXAM.STATUS,
                 BIZ_EXAM.FILE_ID,
                 MB_FILE_METADATA.ORIGINAL_NAME.as("file_name"),
                 MB_IAM_USER.NICKNAME.as("created_by_name"),
                 BIZ_EXAM.CREATED_AT,
-                BIZ_EXAM.UPDATED_AT
+                BIZ_EXAM.UPDATED_AT,
+                BIZ_EXAM.VERSION
             )
             .from(BIZ_EXAM)
             .leftJoin(MB_FILE_METADATA).on(BIZ_EXAM.FILE_ID.eq(MB_FILE_METADATA.ID))
@@ -75,12 +77,14 @@ public class ExamRepository {
             .map(r -> new ExamVo(
                 r.get(BIZ_EXAM.ID),
                 r.get(BIZ_EXAM.NAME),
+                r.get(BIZ_EXAM.DESCRIPTION),
                 r.get(BIZ_EXAM.STATUS),
                 r.get(BIZ_EXAM.FILE_ID),
                 r.get("file_name", String.class),
                 r.get("created_by_name", String.class),
                 r.get(BIZ_EXAM.CREATED_AT),
-                r.get(BIZ_EXAM.UPDATED_AT)
+                r.get(BIZ_EXAM.UPDATED_AT),
+                r.get(BIZ_EXAM.VERSION)
             ));
 
         int totalPages = total == 0 ? 0 : (int) Math.ceil((double) total / pageQuery.size());

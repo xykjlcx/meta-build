@@ -11,10 +11,12 @@ import java.time.OffsetDateTime;
 public record ExamVo(
     Long id,
     String name,
+    String description,
     Short status,
     Long fileId,
     String fileName,
     String createdByName,
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt
+    OffsetDateTime updatedAt,
+    Integer version
 ) {}
