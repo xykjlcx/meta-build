@@ -777,7 +777,7 @@ function createInitialMenuTree(): MenuRecord[] {
         {
           id: 2,
           parentId: 1,
-          name: '用户管理',
+          name: '成员与部门',
           permissionCode: 'iam:user:list',
           menuType: 'MENU' as const,
           icon: 'users',
@@ -862,17 +862,7 @@ function createInitialMenuTree(): MenuRecord[] {
           sortOrder: 3,
           visible: true,
           children: [
-            {
-              id: 41,
-              parentId: 40,
-              name: '部门管理',
-              permissionCode: 'iam:dept:list',
-              menuType: 'MENU' as const,
-              icon: 'building-2',
-              sortOrder: 1,
-              visible: true,
-              children: [],
-            },
+            // 部门管理（id=41）已合入 "成员与部门"（id=2）
             {
               id: 42,
               parentId: 40,
@@ -881,29 +871,6 @@ function createInitialMenuTree(): MenuRecord[] {
               menuType: 'MENU' as const,
               icon: 'layout-grid',
               sortOrder: 2,
-              visible: true,
-              children: [],
-            },
-          ],
-        },
-        {
-          id: 50,
-          parentId: 1,
-          name: '系统设置',
-          permissionCode: null,
-          menuType: 'DIRECTORY' as const,
-          icon: 'settings-2',
-          sortOrder: 4,
-          visible: true,
-          children: [
-            {
-              id: 51,
-              parentId: 50,
-              name: '权限矩阵',
-              permissionCode: null,
-              menuType: 'MENU' as const,
-              icon: 'shield-check',
-              sortOrder: 1,
               visible: true,
               children: [],
             },
@@ -1124,6 +1091,37 @@ export const handlers = [
     insertTreeNode(menuStore, parentId, nextMenu);
     sortTreeByOrder(menuStore);
     return HttpResponse.json(nextMenu, { status: 201 });
+  }),
+
+  http.put('/api/v1/menus/:id', async ({ params, request }) => {
+    const menu = findMenu(Number(params.id));
+    if (!menu) {
+      return problemJson(404, 'Not Found', '菜单不存在');
+    }
+
+    const body = (await request.json()) as {
+      parentId?: number;
+      name?: string;
+      permissionCode?: string | null;
+      menuType?: string;
+      icon?: string | null;
+      sortOrder?: number;
+      visible?: boolean;
+    };
+
+    Object.assign(menu, {
+      name: body.name?.trim() ?? menu.name,
+      permissionCode:
+        body.permissionCode !== undefined
+          ? body.permissionCode?.trim() || null
+          : menu.permissionCode,
+      menuType: body.menuType?.trim() ?? menu.menuType,
+      icon: body.icon !== undefined ? body.icon?.trim() || null : menu.icon,
+      sortOrder: body.sortOrder ?? menu.sortOrder,
+      visible: body.visible ?? menu.visible,
+    });
+    sortTreeByOrder(menuStore);
+    return HttpResponse.json(menu);
   }),
 
   http.delete('/api/v1/menus/:id', ({ params }) => {
@@ -1374,6 +1372,44 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
+  http.get('/api/v1/roles/:id/menus', ({ params }) => {
+    const roleId = Number(params.id);
+    if (!findRole(roleId)) {
+      return problemJson(404, 'Not Found', '角色不存在');
+    }
+    return HttpResponse.json(roleMenuMap[roleId] ?? []);
+  }),
+
+  http.get('/api/v1/roles/:id/members', ({ params, request }) => {
+    const roleId = Number(params.id);
+    if (!findRole(roleId)) {
+      return problemJson(404, 'Not Found', '角色不存在');
+    }
+    const url = new URL(request.url);
+    const page = parsePositiveInteger(url.searchParams.get('page'), 1);
+    const size = parsePositiveInteger(url.searchParams.get('size'), 20);
+    const keyword = url.searchParams.get('keyword')?.trim().toLowerCase() ?? '';
+
+    let members = userStore.filter((user) => userRoleMap[user.id]?.includes(roleId));
+    if (keyword) {
+      members = members.filter(
+        (user) =>
+          user.username.toLowerCase().includes(keyword) ||
+          (user.nickname ?? '').toLowerCase().includes(keyword) ||
+          (user.email ?? '').toLowerCase().includes(keyword),
+      );
+    }
+    return HttpResponse.json(paginate(members, page, size));
+  }),
+
+  http.get('/api/v1/users/:id/roles', ({ params }) => {
+    const userId = Number(params.id);
+    if (!findUser(userId)) {
+      return problemJson(404, 'Not Found', '用户不存在');
+    }
+    return HttpResponse.json(userRoleMap[userId] ?? []);
+  }),
+
   http.get('/api/v1/users', ({ request }) => {
     const url = new URL(request.url);
     const page = parsePositiveInteger(url.searchParams.get('page'), 1);
@@ -1423,6 +1459,17 @@ export const handlers = [
     userStore.unshift(nextUser);
     userRoleMap[nextUser.id] = [];
     return HttpResponse.json(nextUser, { status: 201 });
+  }),
+
+  http.put('/api/v1/users/me/password', async ({ request }) => {
+    const auth = request.headers.get('Authorization');
+    if (!auth) return problemJson(401, 'Unauthorized', '未提供认证凭据');
+    const body = (await request.json()) as { oldPassword?: string; newPassword?: string };
+    // mock：旧密码只要非空就认为正确
+    if (!body.oldPassword) {
+      return problemJson(400, 'Bad Request', '旧密码不能为空');
+    }
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.put('/api/v1/users/:id', async ({ params, request }) => {

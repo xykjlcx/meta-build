@@ -37,23 +37,43 @@ describe('ClaudeRailLayout', () => {
     window.localStorage.clear();
   });
 
-  it('renders narrow rail sidebar (w-16) with icon-only items and bg-blobs', () => {
+  it('renders prototype native shell: .app.layout--rail + .bg-blobs + .topbar + .sidebar', () => {
+    const { container } = renderWithShell('/system/members', ClaudeRailLayout);
+
+    // 根容器使用 prototype 原生 class `.app.layout--rail`
+    const appRoot = container.querySelector('.app.layout--rail');
+    expect(appRoot).not.toBeNull();
+
+    // bg-blobs 装饰存在（rail 启用背景装饰）
+    expect(screen.getByTestId('bg-blobs')).toBeInTheDocument();
+
+    // Topbar 用原生 .topbar class
+    expect(container.querySelector('.topbar')).not.toBeNull();
+
+    // HeaderTab 仍然存在（顶层模块切换用 role=tab，prototype .topbar__tab）
+    expect(screen.getByRole('tab', { name: /组织管理/ })).toBeInTheDocument();
+
+    // Sidebar 用原生 .sidebar class（窄化由 CSS .layout--rail .sidebar { width: 64px } 完成）
+    const aside = screen.getByRole('complementary');
+    expect(aside.className).toMatch(/\bsidebar\b/);
+  });
+
+  it('sidebar items render icon + label + title tooltip (CSS 隐藏 label 由 .layout--rail 负责)', () => {
     renderWithShell('/system/members', ClaudeRailLayout);
 
-    // HeaderTab 仍然存在（rail 保留模块切换）
-    expect(screen.getByRole('tab', { name: '组织管理' })).toBeInTheDocument();
+    // Sidebar item 以 Link 形式渲染（rail 模式 CSS 将 .sidebar__item-label 设为 display:none，
+    // 但 DOM 文本保留供屏幕阅读器 / 原生 title tooltip 读取）
+    const link = screen.getByRole('link', { name: '成员与部门' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('title', '成员与部门');
+    expect(link.className).toMatch(/\bsidebar__item\b/);
+  });
 
-    // Sidebar：关键视觉 aside.w-16（窄轨道）
-    const aside = screen.getByRole('complementary');
-    expect(aside.className).toMatch(/w-16/);
+  it('active sidebar item carries data-active + aria-current', () => {
+    renderWithShell('/system/members', ClaudeRailLayout);
 
-    // rail 模式下菜单只展示图标，label 通过 Tooltip 暴露（不直接在 DOM 文本里）
-    expect(screen.queryByText('成员与部门')).not.toBeInTheDocument();
-
-    // 但 aria-label 携带 name，供屏幕阅读器
-    expect(screen.getByRole('link', { name: '成员与部门' })).toBeInTheDocument();
-
-    // bg-blobs 装饰仍然存在
-    expect(screen.getByTestId('bg-blobs')).toBeInTheDocument();
+    const activeLink = screen.getByRole('link', { name: '成员与部门' });
+    expect(activeLink).toHaveAttribute('data-active', 'true');
+    expect(activeLink).toHaveAttribute('aria-current', 'page');
   });
 });

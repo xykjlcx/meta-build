@@ -37,18 +37,19 @@ describe('ClaudeInsetLayout', () => {
     window.localStorage.clear();
   });
 
-  it('renders topbar, sidebar, main with inset card wrapper + bg-blobs decoration', () => {
-    renderWithShell('/system/members', ClaudeInsetLayout);
+  it('renders topbar, sidebar, main with prototype layout--inset + bg-blobs decoration', () => {
+    const { container } = renderWithShell('/system/members', ClaudeInsetLayout);
 
-    // 顶层基本结构
-    expect(screen.getByRole('tab', { name: '组织管理' })).toBeInTheDocument();
+    // 顶层基本结构：tablist + 当前子菜单
+    expect(screen.getByRole('tab', { name: /组织管理/ })).toBeInTheDocument();
     expect(screen.getByText('成员与部门')).toBeInTheDocument();
 
-    // 关键视觉：main 区域带 rounded-xl + border + shadow-sm（内嵌白卡片）
+    // 关键结构：外层 .app.layout--inset + 原生 .topbar / .sidebar / .layout__main
+    expect(container.querySelector('.app.layout--inset')).not.toBeNull();
+    expect(container.querySelector('header.topbar')).not.toBeNull();
+    expect(container.querySelector('aside.sidebar')).not.toBeNull();
     const main = screen.getByRole('main');
-    expect(main.className).toMatch(/rounded-xl/);
-    expect(main.className).toMatch(/border/);
-    expect(main.className).toMatch(/shadow-sm/);
+    expect(main.className).toMatch(/layout__main/);
 
     // bg-blobs 装饰元素存在
     expect(screen.getByTestId('bg-blobs')).toBeInTheDocument();

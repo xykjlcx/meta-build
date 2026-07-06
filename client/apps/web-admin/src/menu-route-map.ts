@@ -2,9 +2,10 @@ import type { AppPermission } from '@mb/api-sdk';
 import type { MenuNode } from '@mb/app-shell';
 
 const PATH_BY_PERMISSION: Partial<Record<AppPermission, string>> = {
-  'iam:user:list': '/system/users',
+  // Plan B: 用户管理 + 部门管理 合一为 /system/members（成员与部门）
+  'iam:user:list': '/system/members',
+  'iam:dept:list': '/system/members',
   'iam:role:list': '/system/roles',
-  'iam:dept:list': '/system/depts',
   'iam:menu:list': '/system/menus',
   'notice:notice:list': '/notices',
   'exam:exam:list': '/system/exams',

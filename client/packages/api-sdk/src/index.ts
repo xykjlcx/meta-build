@@ -54,6 +54,7 @@ export { triggerDownload } from './http-client';
 export { authApi } from './apis/auth-api';
 export { fileApi } from './apis/file-api';
 export { menuApi } from './apis/menu-api';
+export type { MenuUpdateCmd } from './apis/menu-api';
 export {
   noticeApi,
   noticeQueryKeys,
@@ -122,6 +123,7 @@ export {
   postUserByIdResetPassword,
   putUserById,
   putUserByIdRole,
+  putUserMePassword,
   useDeleteUserById,
   useGetUser,
   useGetUserById,
@@ -129,6 +131,7 @@ export {
   usePostUserByIdResetPassword,
   usePutUserById,
   usePutUserByIdRole,
+  usePutUserMePassword,
 } from './generated/endpoints/user-controller/user-controller';
 export {
   deleteExamById,
@@ -144,6 +147,10 @@ export {
   usePostExam,
   usePutExamById,
 } from './generated/endpoints/试卷管理/试卷管理';
+export {
+  getGetAuthMeQueryKey,
+  useGetAuthMe,
+} from './generated/endpoints/auth-controller/auth-controller';
 export type {
   DeptVo,
   ExamCreateCmd,

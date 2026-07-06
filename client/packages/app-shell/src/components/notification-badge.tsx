@@ -31,7 +31,7 @@ export function NotificationBadge({ queryFn, queryKey, onClick }: NotificationBa
       {count > 0 && (
         <Badge
           variant="destructive"
-          className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full p-0 text-[10px]"
+          className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none"
         >
           {count > 99 ? '99+' : count}
         </Badge>
