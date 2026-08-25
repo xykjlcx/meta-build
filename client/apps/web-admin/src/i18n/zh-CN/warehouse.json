@@ -1,0 +1,66 @@
+{
+  "title": "仓库管理",
+  "description": "维护仓库主数据：编码、名称、地址与启停状态",
+  "action": {
+    "create": "新建仓库",
+    "edit": "编辑",
+    "delete": "删除",
+    "view": "查看",
+    "save": "保存",
+    "cancel": "取消",
+    "back": "返回列表",
+    "more": "更多",
+    "reset": "重置"
+  },
+  "field": {
+    "code": "仓库编码",
+    "name": "仓库名称",
+    "address": "地址",
+    "contactName": "联系人",
+    "contactPhone": "联系电话",
+    "status": "状态",
+    "remark": "备注",
+    "createdBy": "创建人",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间"
+  },
+  "status": {
+    "enabled": "启用",
+    "disabled": "停用"
+  },
+  "filter": {
+    "searchPlaceholder": "搜索编码或名称",
+    "allStatus": "全部状态"
+  },
+  "empty": "暂无仓库",
+  "pagination": {
+    "info": "共 {{total}} 条 · 第 {{page}}/{{pages}} 页",
+    "prev": "上一页",
+    "next": "下一页"
+  },
+  "form": {
+    "createTitle": "新建仓库",
+    "editTitle": "编辑仓库",
+    "createDesc": "填写仓库基本信息，编码创建后仍可修改但需保持唯一",
+    "editDesc": "修改仓库信息后保存",
+    "required": "必填"
+  },
+  "detail": {
+    "title": "仓库详情",
+    "notFound": "仓库不存在或无权查看",
+    "loadFailed": "仓库详情加载失败"
+  },
+  "confirm": {
+    "delete": "确定删除仓库「{{name}}」吗？此操作不可撤销。"
+  },
+  "message": {
+    "created": "仓库已创建",
+    "updated": "仓库已更新",
+    "deleted": "仓库已删除",
+    "actionFailed": "操作失败，请重试"
+  },
+  "validation": {
+    "code": "仓库编码必填，仅允许字母、数字、下划线和连字符",
+    "name": "仓库名称至少 1 个字符"
+  }
+}

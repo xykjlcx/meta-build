@@ -9,6 +9,7 @@ const PATH_BY_PERMISSION: Partial<Record<AppPermission, string>> = {
   'iam:menu:list': '/system/menus',
   'notice:notice:list': '/notices',
   'exam:exam:list': '/system/exams',
+  'warehouse:warehouse:list': '/warehouses',
 };
 
 export function resolveMenuHref(node: MenuNode): string | null {

@@ -307,7 +307,7 @@ export function ClaudeIcon({ name, size = 16, style, className }: ClaudeIconProp
  * 根据后端 MenuVo.icon 字符串映射到 claude-* 风格的 ClaudeIcon name。
  * 未匹配时回退到 `settings` 作为"通用模块"语义。
  *
- * 后端候选集（见 menu/icon-resolver.ts）：settings / users / bell / link / folder / file-text / layout-grid
+ * 后端候选集（见 menu/icon-resolver.ts）：settings / users / bell / link / folder / file-text / layout-grid / warehouse
  */
 export function mapMenuIconName(iconName: string | null | undefined): IconName {
   switch (iconName) {
@@ -323,6 +323,8 @@ export function mapMenuIconName(iconName: string | null | undefined): IconName {
       return 'msg';
     case 'layout-grid':
       return 'grid';
+    case 'warehouse':
+      return 'tree';
     case 'settings':
     default:
       return 'settings';
