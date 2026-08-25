@@ -11,7 +11,7 @@ import {
 } from '@mb/ui-primitives';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isWarehouseCodeValid, WAREHOUSE_STATUS } from '../constants';
+import { WAREHOUSE_STATUS, isWarehouseCodeValid } from '../constants';
 
 export interface WarehouseFormValues {
   code: string;
@@ -149,7 +149,9 @@ export function WarehouseForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={String(WAREHOUSE_STATUS.ENABLED)}>{t('status.enabled')}</SelectItem>
+              <SelectItem value={String(WAREHOUSE_STATUS.ENABLED)}>
+                {t('status.enabled')}
+              </SelectItem>
               <SelectItem value={String(WAREHOUSE_STATUS.DISABLED)}>
                 {t('status.disabled')}
               </SelectItem>

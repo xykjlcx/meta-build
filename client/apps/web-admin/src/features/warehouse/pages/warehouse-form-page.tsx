@@ -22,16 +22,52 @@ interface WarehouseFormPageProps {
   mode: 'create' | 'edit';
 }
 
+function optionalText(value: string): string | undefined {
+  return value || undefined;
+}
+
+function toCmdFields(values: WarehouseFormValues) {
+  return {
+    code: values.code,
+    name: values.name,
+    address: optionalText(values.address),
+    contactName: optionalText(values.contactName),
+    contactPhone: optionalText(values.contactPhone),
+    remark: optionalText(values.remark),
+  };
+}
+
+function toInitialValues(detail: {
+  code?: string;
+  name?: string;
+  address?: string;
+  contactName?: string;
+  contactPhone?: string;
+  remark?: string;
+  status?: number;
+}): WarehouseFormValues {
+  return {
+    code: detail.code ?? '',
+    name: detail.name ?? '',
+    address: detail.address ?? '',
+    contactName: detail.contactName ?? '',
+    contactPhone: detail.contactPhone ?? '',
+    remark: detail.remark ?? '',
+    status: String(detail.status ?? 1),
+  };
+}
+
 export function WarehouseFormPage({ mode }: WarehouseFormPageProps) {
   const { t } = useTranslation('warehouse');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const params = useParams({ strict: false }) as { id?: string };
   const warehouseId = mode === 'edit' && params.id ? Number(params.id) : null;
+  const isEdit = mode === 'edit';
 
   const detailQuery = useGetWarehouseById(warehouseId ?? 0, {
     query: {
-      enabled: mode === 'edit' && Number.isFinite(warehouseId),
+      enabled: isEdit && Number.isFinite(warehouseId),
       queryKey: warehouseId ? getGetWarehouseByIdQueryKey(warehouseId) : ['warehouse-disabled'],
     },
   });
@@ -39,7 +75,7 @@ export function WarehouseFormPage({ mode }: WarehouseFormPageProps) {
   const updateMutation = usePutWarehouseById();
 
   const goBack = () => {
-    if (mode === 'edit' && warehouseId) {
+    if (isEdit && warehouseId) {
       navigate({ to: '/warehouses/$id', params: { id: String(warehouseId) } });
       return;
     }
@@ -48,23 +84,15 @@ export function WarehouseFormPage({ mode }: WarehouseFormPageProps) {
 
   const handleSubmit = async (values: WarehouseFormValues) => {
     try {
-      if (mode === 'edit') {
+      const fields = toCmdFields(values);
+      if (isEdit) {
         if (warehouseId == null || detailQuery.data?.version == null) {
           toast.error(t('message.actionFailed'));
           return;
         }
         await updateMutation.mutateAsync({
           id: warehouseId,
-          data: {
-            code: values.code,
-            name: values.name,
-            address: values.address || undefined,
-            contactName: values.contactName || undefined,
-            contactPhone: values.contactPhone || undefined,
-            remark: values.remark || undefined,
-            status: Number(values.status),
-            version: detailQuery.data.version,
-          },
+          data: { ...fields, status: Number(values.status), version: detailQuery.data.version },
         });
         toast.success(t('message.updated'));
         await queryClient.invalidateQueries({ queryKey: getGetWarehouseQueryKey() });
@@ -73,33 +101,24 @@ export function WarehouseFormPage({ mode }: WarehouseFormPageProps) {
         return;
       }
 
-      const created = await createMutation.mutateAsync({
-        data: {
-          code: values.code,
-          name: values.name,
-          address: values.address || undefined,
-          contactName: values.contactName || undefined,
-          contactPhone: values.contactPhone || undefined,
-          remark: values.remark || undefined,
-        },
-      });
+      const created = await createMutation.mutateAsync({ data: fields });
       toast.success(t('message.created'));
       await queryClient.invalidateQueries({ queryKey: getGetWarehouseQueryKey() });
-      if (created.id != null) {
-        navigate({ to: '/warehouses/$id', params: { id: String(created.id) } });
-      } else {
-        navigate({ to: '/warehouses' });
-      }
+      navigate(
+        created.id != null
+          ? { to: '/warehouses/$id', params: { id: String(created.id) } }
+          : { to: '/warehouses' },
+      );
     } catch {
       toast.error(t('message.actionFailed'));
     }
   };
 
-  if (mode === 'edit' && detailQuery.isLoading) {
+  if (isEdit && detailQuery.isLoading) {
     return <div className="p-6">{t('common:loading', { defaultValue: '加载中...' })}</div>;
   }
 
-  if (mode === 'edit' && (detailQuery.isError || !detailQuery.data)) {
+  if (isEdit && (detailQuery.isError || !detailQuery.data)) {
     return (
       <div className="space-y-4 p-6">
         <p className="text-sm text-muted-foreground">{t('detail.notFound')}</p>
@@ -110,24 +129,13 @@ export function WarehouseFormPage({ mode }: WarehouseFormPageProps) {
     );
   }
 
-  const initialValues: WarehouseFormValues =
-    mode === 'edit' && detailQuery.data
-      ? {
-          code: detailQuery.data.code ?? '',
-          name: detailQuery.data.name ?? '',
-          address: detailQuery.data.address ?? '',
-          contactName: detailQuery.data.contactName ?? '',
-          contactPhone: detailQuery.data.contactPhone ?? '',
-          remark: detailQuery.data.remark ?? '',
-          status: String(detailQuery.data.status ?? 1),
-        }
-      : EMPTY_WAREHOUSE_FORM;
+  const initialValues = detailQuery.data ? toInitialValues(detailQuery.data) : EMPTY_WAREHOUSE_FORM;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={mode === 'edit' ? t('form.editTitle') : t('form.createTitle')}
-        description={mode === 'edit' ? t('form.editDesc') : t('form.createDesc')}
+        title={isEdit ? t('form.editTitle') : t('form.createTitle')}
+        description={isEdit ? t('form.editDesc') : t('form.createDesc')}
         actions={
           <Button variant="outline" onClick={goBack}>
             <ArrowLeft className="size-4" />
@@ -139,10 +147,10 @@ export function WarehouseFormPage({ mode }: WarehouseFormPageProps) {
         <Card>
           <CardContent className="p-6">
             <WarehouseForm
-              key={mode === 'edit' ? `edit-${detailQuery.data?.id}` : 'create'}
+              key={isEdit ? `edit-${detailQuery.data?.id}` : 'create'}
               initialValues={initialValues}
               submitting={createMutation.isPending || updateMutation.isPending}
-              showStatus={mode === 'edit'}
+              showStatus={isEdit}
               onSubmit={(values) => void handleSubmit(values)}
               onCancel={goBack}
             />

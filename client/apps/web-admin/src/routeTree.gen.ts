@@ -24,9 +24,10 @@ import { Route as AuthedSystemMenusRouteImport } from './routes/_authed/system/m
 import { Route as AuthedSystemMembersRouteImport } from './routes/_authed/system/members'
 import { Route as AuthedSettingsWechatBindRouteImport } from './routes/_authed/settings/wechat-bind'
 import { Route as AuthedNoticesIdRouteImport } from './routes/_authed/notices/$id'
+import { Route as AuthedWarehousesIdIndexRouteImport } from './routes/_authed/warehouses/$id/index'
 import { Route as AuthedSystemRolesIndexRouteImport } from './routes/_authed/system/roles/index'
 import { Route as AuthedSystemExamsIndexRouteImport } from './routes/_authed/system/exams/index'
-import { Route as AuthedWarehousesIdEditRouteImport } from './routes/_authed/warehouses/$id.edit'
+import { Route as AuthedWarehousesIdEditRouteImport } from './routes/_authed/warehouses/$id/edit'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -103,6 +104,11 @@ const AuthedNoticesIdRoute = AuthedNoticesIdRouteImport.update({
   path: '/notices/$id',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedWarehousesIdIndexRoute = AuthedWarehousesIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedWarehousesIdRoute,
+} as any)
 const AuthedSystemRolesIndexRoute = AuthedSystemRolesIndexRouteImport.update({
   id: '/system/roles/',
   path: '/system/roles/',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/warehouses/$id/edit': typeof AuthedWarehousesIdEditRoute
   '/system/exams/': typeof AuthedSystemExamsIndexRoute
   '/system/roles/': typeof AuthedSystemRolesIndexRoute
+  '/warehouses/$id/': typeof AuthedWarehousesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,7 +155,6 @@ export interface FileRoutesByTo {
   '/settings/wechat-bind': typeof AuthedSettingsWechatBindRoute
   '/system/members': typeof AuthedSystemMembersRoute
   '/system/menus': typeof AuthedSystemMenusRoute
-  '/warehouses/$id': typeof AuthedWarehousesIdRouteWithChildren
   '/warehouses/new': typeof AuthedWarehousesNewRoute
   '/notices': typeof AuthedNoticesIndexRoute
   '/settings': typeof AuthedSettingsIndexRoute
@@ -156,6 +162,7 @@ export interface FileRoutesByTo {
   '/warehouses/$id/edit': typeof AuthedWarehousesIdEditRoute
   '/system/exams': typeof AuthedSystemExamsIndexRoute
   '/system/roles': typeof AuthedSystemRolesIndexRoute
+  '/warehouses/$id': typeof AuthedWarehousesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -177,6 +184,7 @@ export interface FileRoutesById {
   '/_authed/warehouses/$id/edit': typeof AuthedWarehousesIdEditRoute
   '/_authed/system/exams/': typeof AuthedSystemExamsIndexRoute
   '/_authed/system/roles/': typeof AuthedSystemRolesIndexRoute
+  '/_authed/warehouses/$id/': typeof AuthedWarehousesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -198,6 +206,7 @@ export interface FileRouteTypes {
     | '/warehouses/$id/edit'
     | '/system/exams/'
     | '/system/roles/'
+    | '/warehouses/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -209,7 +218,6 @@ export interface FileRouteTypes {
     | '/settings/wechat-bind'
     | '/system/members'
     | '/system/menus'
-    | '/warehouses/$id'
     | '/warehouses/new'
     | '/notices'
     | '/settings'
@@ -217,6 +225,7 @@ export interface FileRouteTypes {
     | '/warehouses/$id/edit'
     | '/system/exams'
     | '/system/roles'
+    | '/warehouses/$id'
   id:
     | '__root__'
     | '/'
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/_authed/warehouses/$id/edit'
     | '/_authed/system/exams/'
     | '/_authed/system/roles/'
+    | '/_authed/warehouses/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -353,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedNoticesIdRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/warehouses/$id/': {
+      id: '/_authed/warehouses/$id/'
+      path: '/'
+      fullPath: '/warehouses/$id/'
+      preLoaderRoute: typeof AuthedWarehousesIdIndexRouteImport
+      parentRoute: typeof AuthedWarehousesIdRoute
+    }
     '/_authed/system/roles/': {
       id: '/_authed/system/roles/'
       path: '/system/roles'
@@ -379,10 +396,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthedWarehousesIdRouteChildren {
   AuthedWarehousesIdEditRoute: typeof AuthedWarehousesIdEditRoute
+  AuthedWarehousesIdIndexRoute: typeof AuthedWarehousesIdIndexRoute
 }
 
 const AuthedWarehousesIdRouteChildren: AuthedWarehousesIdRouteChildren = {
   AuthedWarehousesIdEditRoute: AuthedWarehousesIdEditRoute,
+  AuthedWarehousesIdIndexRoute: AuthedWarehousesIdIndexRoute,
 }
 
 const AuthedWarehousesIdRouteWithChildren =

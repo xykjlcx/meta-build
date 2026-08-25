@@ -2,9 +2,9 @@ import { type Page, expect, test } from '@playwright/test';
 
 async function login(page: Page) {
   await page.goto('/auth/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('admin123');
-  await page.getByRole('button', { name: '登录' }).click();
+  await page.getByPlaceholder('手机号 / 邮箱 / 工号').fill('admin');
+  await page.getByPlaceholder('请输入登录密码').fill('admin123');
+  await page.getByRole('button', { name: '登录', exact: true }).click();
   await page.waitForURL('**/dashboard');
 }
 
@@ -25,15 +25,17 @@ test.describe('Warehouse Module E2E', () => {
     await page.getByTestId('warehouse-address-input').fill('杭州市余杭区');
     await page.getByTestId('warehouse-save-button').click();
     await expect(page.getByRole('heading', { name: 'E2E 测试仓' })).toBeVisible();
-    await expect(page.getByText('WH-E2E')).toBeVisible();
+    await expect(page.getByText('WH-E2E', { exact: true }).first()).toBeVisible();
 
     await page.getByTestId('warehouse-edit-button').click();
-    await page.waitForURL('**/warehouses/**/edit');
+    await page.waitForURL(/\/warehouses\/[^/]+\/edit$/);
+    await expect(page.getByTestId('warehouse-name-input')).toBeVisible();
     await page.getByTestId('warehouse-name-input').fill('E2E 测试仓（已改）');
     await page.getByTestId('warehouse-save-button').click();
     await expect(page.getByRole('heading', { name: 'E2E 测试仓（已改）' })).toBeVisible();
 
-    await page.goto('/warehouses');
+    await page.getByRole('button', { name: '返回列表' }).click();
+    await expect(page.getByRole('heading', { name: '仓库管理' })).toBeVisible();
     await expect(page.getByText('E2E 测试仓（已改）')).toBeVisible();
   });
 });

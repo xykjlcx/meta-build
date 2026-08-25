@@ -136,27 +136,29 @@ export function WarehouseListPage() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {currentUser.hasPermission('warehouse:warehouse:detail') && warehouse.id != null && (
-                  <DropdownMenuItem
-                    onSelect={() =>
-                      navigate({ to: '/warehouses/$id', params: { id: String(warehouse.id) } })
-                    }
-                  >
-                    {t('action.view')}
-                  </DropdownMenuItem>
-                )}
-                {currentUser.hasPermission('warehouse:warehouse:update') && warehouse.id != null && (
-                  <DropdownMenuItem
-                    onSelect={() =>
-                      navigate({
-                        to: '/warehouses/$id/edit',
-                        params: { id: String(warehouse.id) },
-                      })
-                    }
-                  >
-                    {t('action.edit')}
-                  </DropdownMenuItem>
-                )}
+                {currentUser.hasPermission('warehouse:warehouse:detail') &&
+                  warehouse.id != null && (
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        navigate({ to: '/warehouses/$id', params: { id: String(warehouse.id) } })
+                      }
+                    >
+                      {t('action.view')}
+                    </DropdownMenuItem>
+                  )}
+                {currentUser.hasPermission('warehouse:warehouse:update') &&
+                  warehouse.id != null && (
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        navigate({
+                          to: '/warehouses/$id/edit',
+                          params: { id: String(warehouse.id) },
+                        })
+                      }
+                    >
+                      {t('action.edit')}
+                    </DropdownMenuItem>
+                  )}
                 {currentUser.hasPermission('warehouse:warehouse:delete') && (
                   <DropdownMenuItem onSelect={() => setDeleting(warehouse)}>
                     {t('action.delete')}
@@ -178,7 +180,10 @@ export function WarehouseListPage() {
         description={t('description')}
         actions={
           currentUser.hasPermission('warehouse:warehouse:create') ? (
-            <Button data-testid="warehouse-create-button" onClick={() => navigate({ to: '/warehouses/new' })}>
+            <Button
+              data-testid="warehouse-create-button"
+              onClick={() => navigate({ to: '/warehouses/new' })}
+            >
               <Plus className="size-4" />
               {t('action.create')}
             </Button>
@@ -264,7 +269,9 @@ export function WarehouseListPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('action.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void submitDelete()}>{t('action.delete')}</AlertDialogAction>
+            <AlertDialogAction onClick={() => void submitDelete()}>
+              {t('action.delete')}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

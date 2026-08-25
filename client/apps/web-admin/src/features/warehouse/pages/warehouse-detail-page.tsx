@@ -40,7 +40,7 @@ export function WarehouseDetailPage() {
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { id } = useParams({ from: '/_authed/warehouses/$id' });
+  const { id } = useParams({ from: '/_authed/warehouses/$id/' });
   const warehouseId = Number(id);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -148,7 +148,9 @@ export function WarehouseDetailPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('action.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void submitDelete()}>{t('action.delete')}</AlertDialogAction>
+            <AlertDialogAction onClick={() => void submitDelete()}>
+              {t('action.delete')}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
