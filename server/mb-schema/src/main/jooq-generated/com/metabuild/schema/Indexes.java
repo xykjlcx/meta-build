@@ -9,6 +9,7 @@ import com.metabuild.schema.tables.BizNotice;
 import com.metabuild.schema.tables.BizNoticeAttachment;
 import com.metabuild.schema.tables.BizNoticeRecipient;
 import com.metabuild.schema.tables.BizNoticeTarget;
+import com.metabuild.schema.tables.BizWarehouse;
 import com.metabuild.schema.tables.MbConfig;
 import com.metabuild.schema.tables.MbDictData;
 import com.metabuild.schema.tables.MbDictType;
@@ -89,6 +90,9 @@ public class Indexes {
     public static final Index IDX_NOTIFICATION_TIME = Internal.createIndex(DSL.name("idx_notification_time"), MbNotification.MB_NOTIFICATION, new OrderField[] { MbNotification.MB_NOTIFICATION.TENANT_ID, MbNotification.MB_NOTIFICATION.CREATED_AT.desc() }, false);
     public static final Index IDX_PASSWORD_HISTORY_USER = Internal.createIndex(DSL.name("idx_password_history_user"), MbIamPasswordHistory.MB_IAM_PASSWORD_HISTORY, new OrderField[] { MbIamPasswordHistory.MB_IAM_PASSWORD_HISTORY.USER_ID, MbIamPasswordHistory.MB_IAM_PASSWORD_HISTORY.CREATED_AT.desc() }, false);
     public static final Index IDX_ROUTE_TREE_PARENT = Internal.createIndex(DSL.name("idx_route_tree_parent"), MbIamRouteTree.MB_IAM_ROUTE_TREE, new OrderField[] { MbIamRouteTree.MB_IAM_ROUTE_TREE.TENANT_ID, MbIamRouteTree.MB_IAM_ROUTE_TREE.PARENT_ID }, false);
+    public static final Index IDX_WAREHOUSE_TENANT_CREATED = Internal.createIndex(DSL.name("idx_warehouse_tenant_created"), BizWarehouse.BIZ_WAREHOUSE, new OrderField[] { BizWarehouse.BIZ_WAREHOUSE.TENANT_ID, BizWarehouse.BIZ_WAREHOUSE.CREATED_AT.desc() }, false);
+    public static final Index IDX_WAREHOUSE_TENANT_DEPT = Internal.createIndex(DSL.name("idx_warehouse_tenant_dept"), BizWarehouse.BIZ_WAREHOUSE, new OrderField[] { BizWarehouse.BIZ_WAREHOUSE.TENANT_ID, BizWarehouse.BIZ_WAREHOUSE.OWNER_DEPT_ID }, false);
+    public static final Index IDX_WAREHOUSE_TENANT_STATUS = Internal.createIndex(DSL.name("idx_warehouse_tenant_status"), BizWarehouse.BIZ_WAREHOUSE, new OrderField[] { BizWarehouse.BIZ_WAREHOUSE.TENANT_ID, BizWarehouse.BIZ_WAREHOUSE.STATUS }, false);
     public static final Index IDX_WECHAT_BINDING_OPENID = Internal.createIndex(DSL.name("idx_wechat_binding_openid"), MbUserWechatBinding.MB_USER_WECHAT_BINDING, new OrderField[] { MbUserWechatBinding.MB_USER_WECHAT_BINDING.APP_ID, MbUserWechatBinding.MB_USER_WECHAT_BINDING.OPEN_ID }, false);
     public static final Index IDX_WECHAT_BINDING_USER = Internal.createIndex(DSL.name("idx_wechat_binding_user"), MbUserWechatBinding.MB_USER_WECHAT_BINDING, new OrderField[] { MbUserWechatBinding.MB_USER_WECHAT_BINDING.TENANT_ID, MbUserWechatBinding.MB_USER_WECHAT_BINDING.USER_ID }, false);
     public static final Index UK_CONFIG_TENANT_KEY = Internal.createIndex(DSL.name("uk_config_tenant_key"), MbConfig.MB_CONFIG, new OrderField[] { MbConfig.MB_CONFIG.TENANT_ID, MbConfig.MB_CONFIG.CONFIG_KEY }, true);
@@ -97,4 +101,5 @@ public class Indexes {
     public static final Index UK_IAM_ROLE_TENANT_CODE = Internal.createIndex(DSL.name("uk_iam_role_tenant_code"), MbIamRole.MB_IAM_ROLE, new OrderField[] { MbIamRole.MB_IAM_ROLE.TENANT_ID, MbIamRole.MB_IAM_ROLE.CODE }, true);
     public static final Index UK_IAM_USER_TENANT_USERNAME = Internal.createIndex(DSL.name("uk_iam_user_tenant_username"), MbIamUser.MB_IAM_USER, new OrderField[] { MbIamUser.MB_IAM_USER.TENANT_ID, MbIamUser.MB_IAM_USER.USERNAME }, true);
     public static final Index UK_NOTICE_RECIPIENT = Internal.createIndex(DSL.name("uk_notice_recipient"), BizNoticeRecipient.BIZ_NOTICE_RECIPIENT, new OrderField[] { BizNoticeRecipient.BIZ_NOTICE_RECIPIENT.NOTICE_ID, BizNoticeRecipient.BIZ_NOTICE_RECIPIENT.USER_ID }, true);
+    public static final Index UK_WAREHOUSE_TENANT_CODE = Internal.createIndex(DSL.name("uk_warehouse_tenant_code"), BizWarehouse.BIZ_WAREHOUSE, new OrderField[] { BizWarehouse.BIZ_WAREHOUSE.TENANT_ID, BizWarehouse.BIZ_WAREHOUSE.CODE }, true);
 }

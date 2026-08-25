@@ -18,5 +18,6 @@
     <modules>
         <module>business-notice</module>
         <module>business-exam</module>
+        <module>business-warehouse</module>
     </modules>
 </project>

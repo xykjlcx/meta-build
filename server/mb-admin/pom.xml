@@ -114,6 +114,10 @@
             <groupId>com.metabuild</groupId>
             <artifactId>business-exam</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.metabuild</groupId>
+            <artifactId>business-warehouse</artifactId>
+        </dependency>
 
         <!-- Spring Boot Starters -->
         <dependency>
