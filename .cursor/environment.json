@@ -1,0 +1,15 @@
+{
+  "name": "meta-build",
+  "install": "bash .cursor/install.sh",
+  "start": "bash .cursor/start.sh",
+  "terminals": [
+    {
+      "name": "backend",
+      "command": "cd server && ./mvnw -q -pl mb-admin -am spring-boot:run -Dspring-boot.run.profiles=dev"
+    },
+    {
+      "name": "frontend",
+      "command": "cd client && corepack pnpm dev"
+    }
+  ]
+}
