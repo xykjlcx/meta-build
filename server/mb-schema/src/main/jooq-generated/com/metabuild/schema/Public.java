@@ -9,6 +9,7 @@ import com.metabuild.schema.tables.BizNotice;
 import com.metabuild.schema.tables.BizNoticeAttachment;
 import com.metabuild.schema.tables.BizNoticeRecipient;
 import com.metabuild.schema.tables.BizNoticeTarget;
+import com.metabuild.schema.tables.BizWarehouse;
 import com.metabuild.schema.tables.MbConfig;
 import com.metabuild.schema.tables.MbDictData;
 import com.metabuild.schema.tables.MbDictType;
@@ -76,6 +77,11 @@ public class Public extends SchemaImpl {
      * 通知目标（多态关联：全员/部门/角色/用户）
      */
     public final BizNoticeTarget BIZ_NOTICE_TARGET = BizNoticeTarget.BIZ_NOTICE_TARGET;
+
+    /**
+     * 仓库管理
+     */
+    public final BizWarehouse BIZ_WAREHOUSE = BizWarehouse.BIZ_WAREHOUSE;
 
     /**
      * 系统配置表
@@ -203,6 +209,7 @@ public class Public extends SchemaImpl {
             BizNoticeAttachment.BIZ_NOTICE_ATTACHMENT,
             BizNoticeRecipient.BIZ_NOTICE_RECIPIENT,
             BizNoticeTarget.BIZ_NOTICE_TARGET,
+            BizWarehouse.BIZ_WAREHOUSE,
             MbConfig.MB_CONFIG,
             MbDictData.MB_DICT_DATA,
             MbDictType.MB_DICT_TYPE,

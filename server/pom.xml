@@ -173,6 +173,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- business-warehouse -->
+            <dependency>
+                <groupId>com.metabuild</groupId>
+                <artifactId>business-warehouse</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- Lombok -->
             <dependency>
                 <groupId>org.projectlombok</groupId>

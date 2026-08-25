@@ -15,14 +15,19 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
 import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
+import { Route as AuthedWarehousesIndexRouteImport } from './routes/_authed/warehouses/index'
 import { Route as AuthedSettingsIndexRouteImport } from './routes/_authed/settings/index'
 import { Route as AuthedNoticesIndexRouteImport } from './routes/_authed/notices/index'
+import { Route as AuthedWarehousesNewRouteImport } from './routes/_authed/warehouses/new'
+import { Route as AuthedWarehousesIdRouteImport } from './routes/_authed/warehouses/$id'
 import { Route as AuthedSystemMenusRouteImport } from './routes/_authed/system/menus'
 import { Route as AuthedSystemMembersRouteImport } from './routes/_authed/system/members'
 import { Route as AuthedSettingsWechatBindRouteImport } from './routes/_authed/settings/wechat-bind'
 import { Route as AuthedNoticesIdRouteImport } from './routes/_authed/notices/$id'
+import { Route as AuthedWarehousesIdIndexRouteImport } from './routes/_authed/warehouses/$id/index'
 import { Route as AuthedSystemRolesIndexRouteImport } from './routes/_authed/system/roles/index'
 import { Route as AuthedSystemExamsIndexRouteImport } from './routes/_authed/system/exams/index'
+import { Route as AuthedWarehousesIdEditRouteImport } from './routes/_authed/warehouses/$id/edit'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -53,6 +58,11 @@ const AuthedDashboardRoute = AuthedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedWarehousesIndexRoute = AuthedWarehousesIndexRouteImport.update({
+  id: '/warehouses/',
+  path: '/warehouses/',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedSettingsIndexRoute = AuthedSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -61,6 +71,16 @@ const AuthedSettingsIndexRoute = AuthedSettingsIndexRouteImport.update({
 const AuthedNoticesIndexRoute = AuthedNoticesIndexRouteImport.update({
   id: '/notices/',
   path: '/notices/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedWarehousesNewRoute = AuthedWarehousesNewRouteImport.update({
+  id: '/warehouses/new',
+  path: '/warehouses/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedWarehousesIdRoute = AuthedWarehousesIdRouteImport.update({
+  id: '/warehouses/$id',
+  path: '/warehouses/$id',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedSystemMenusRoute = AuthedSystemMenusRouteImport.update({
@@ -84,6 +104,11 @@ const AuthedNoticesIdRoute = AuthedNoticesIdRouteImport.update({
   path: '/notices/$id',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedWarehousesIdIndexRoute = AuthedWarehousesIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedWarehousesIdRoute,
+} as any)
 const AuthedSystemRolesIndexRoute = AuthedSystemRolesIndexRouteImport.update({
   id: '/system/roles/',
   path: '/system/roles/',
@@ -93,6 +118,11 @@ const AuthedSystemExamsIndexRoute = AuthedSystemExamsIndexRouteImport.update({
   id: '/system/exams/',
   path: '/system/exams/',
   getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedWarehousesIdEditRoute = AuthedWarehousesIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => AuthedWarehousesIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -105,10 +135,15 @@ export interface FileRoutesByFullPath {
   '/settings/wechat-bind': typeof AuthedSettingsWechatBindRoute
   '/system/members': typeof AuthedSystemMembersRoute
   '/system/menus': typeof AuthedSystemMenusRoute
+  '/warehouses/$id': typeof AuthedWarehousesIdRouteWithChildren
+  '/warehouses/new': typeof AuthedWarehousesNewRoute
   '/notices/': typeof AuthedNoticesIndexRoute
   '/settings/': typeof AuthedSettingsIndexRoute
+  '/warehouses/': typeof AuthedWarehousesIndexRoute
+  '/warehouses/$id/edit': typeof AuthedWarehousesIdEditRoute
   '/system/exams/': typeof AuthedSystemExamsIndexRoute
   '/system/roles/': typeof AuthedSystemRolesIndexRoute
+  '/warehouses/$id/': typeof AuthedWarehousesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -120,10 +155,14 @@ export interface FileRoutesByTo {
   '/settings/wechat-bind': typeof AuthedSettingsWechatBindRoute
   '/system/members': typeof AuthedSystemMembersRoute
   '/system/menus': typeof AuthedSystemMenusRoute
+  '/warehouses/new': typeof AuthedWarehousesNewRoute
   '/notices': typeof AuthedNoticesIndexRoute
   '/settings': typeof AuthedSettingsIndexRoute
+  '/warehouses': typeof AuthedWarehousesIndexRoute
+  '/warehouses/$id/edit': typeof AuthedWarehousesIdEditRoute
   '/system/exams': typeof AuthedSystemExamsIndexRoute
   '/system/roles': typeof AuthedSystemRolesIndexRoute
+  '/warehouses/$id': typeof AuthedWarehousesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -137,10 +176,15 @@ export interface FileRoutesById {
   '/_authed/settings/wechat-bind': typeof AuthedSettingsWechatBindRoute
   '/_authed/system/members': typeof AuthedSystemMembersRoute
   '/_authed/system/menus': typeof AuthedSystemMenusRoute
+  '/_authed/warehouses/$id': typeof AuthedWarehousesIdRouteWithChildren
+  '/_authed/warehouses/new': typeof AuthedWarehousesNewRoute
   '/_authed/notices/': typeof AuthedNoticesIndexRoute
   '/_authed/settings/': typeof AuthedSettingsIndexRoute
+  '/_authed/warehouses/': typeof AuthedWarehousesIndexRoute
+  '/_authed/warehouses/$id/edit': typeof AuthedWarehousesIdEditRoute
   '/_authed/system/exams/': typeof AuthedSystemExamsIndexRoute
   '/_authed/system/roles/': typeof AuthedSystemRolesIndexRoute
+  '/_authed/warehouses/$id/': typeof AuthedWarehousesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -154,10 +198,15 @@ export interface FileRouteTypes {
     | '/settings/wechat-bind'
     | '/system/members'
     | '/system/menus'
+    | '/warehouses/$id'
+    | '/warehouses/new'
     | '/notices/'
     | '/settings/'
+    | '/warehouses/'
+    | '/warehouses/$id/edit'
     | '/system/exams/'
     | '/system/roles/'
+    | '/warehouses/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -169,10 +218,14 @@ export interface FileRouteTypes {
     | '/settings/wechat-bind'
     | '/system/members'
     | '/system/menus'
+    | '/warehouses/new'
     | '/notices'
     | '/settings'
+    | '/warehouses'
+    | '/warehouses/$id/edit'
     | '/system/exams'
     | '/system/roles'
+    | '/warehouses/$id'
   id:
     | '__root__'
     | '/'
@@ -185,10 +238,15 @@ export interface FileRouteTypes {
     | '/_authed/settings/wechat-bind'
     | '/_authed/system/members'
     | '/_authed/system/menus'
+    | '/_authed/warehouses/$id'
+    | '/_authed/warehouses/new'
     | '/_authed/notices/'
     | '/_authed/settings/'
+    | '/_authed/warehouses/'
+    | '/_authed/warehouses/$id/edit'
     | '/_authed/system/exams/'
     | '/_authed/system/roles/'
+    | '/_authed/warehouses/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -242,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/warehouses/': {
+      id: '/_authed/warehouses/'
+      path: '/warehouses'
+      fullPath: '/warehouses/'
+      preLoaderRoute: typeof AuthedWarehousesIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/settings/': {
       id: '/_authed/settings/'
       path: '/settings'
@@ -254,6 +319,20 @@ declare module '@tanstack/react-router' {
       path: '/notices'
       fullPath: '/notices/'
       preLoaderRoute: typeof AuthedNoticesIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/warehouses/new': {
+      id: '/_authed/warehouses/new'
+      path: '/warehouses/new'
+      fullPath: '/warehouses/new'
+      preLoaderRoute: typeof AuthedWarehousesNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/warehouses/$id': {
+      id: '/_authed/warehouses/$id'
+      path: '/warehouses/$id'
+      fullPath: '/warehouses/$id'
+      preLoaderRoute: typeof AuthedWarehousesIdRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/system/menus': {
@@ -284,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedNoticesIdRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/warehouses/$id/': {
+      id: '/_authed/warehouses/$id/'
+      path: '/'
+      fullPath: '/warehouses/$id/'
+      preLoaderRoute: typeof AuthedWarehousesIdIndexRouteImport
+      parentRoute: typeof AuthedWarehousesIdRoute
+    }
     '/_authed/system/roles/': {
       id: '/_authed/system/roles/'
       path: '/system/roles'
@@ -298,8 +384,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSystemExamsIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/warehouses/$id/edit': {
+      id: '/_authed/warehouses/$id/edit'
+      path: '/edit'
+      fullPath: '/warehouses/$id/edit'
+      preLoaderRoute: typeof AuthedWarehousesIdEditRouteImport
+      parentRoute: typeof AuthedWarehousesIdRoute
+    }
   }
 }
+
+interface AuthedWarehousesIdRouteChildren {
+  AuthedWarehousesIdEditRoute: typeof AuthedWarehousesIdEditRoute
+  AuthedWarehousesIdIndexRoute: typeof AuthedWarehousesIdIndexRoute
+}
+
+const AuthedWarehousesIdRouteChildren: AuthedWarehousesIdRouteChildren = {
+  AuthedWarehousesIdEditRoute: AuthedWarehousesIdEditRoute,
+  AuthedWarehousesIdIndexRoute: AuthedWarehousesIdIndexRoute,
+}
+
+const AuthedWarehousesIdRouteWithChildren =
+  AuthedWarehousesIdRoute._addFileChildren(AuthedWarehousesIdRouteChildren)
 
 interface AuthedRouteChildren {
   AuthedDashboardRoute: typeof AuthedDashboardRoute
@@ -308,8 +414,11 @@ interface AuthedRouteChildren {
   AuthedSettingsWechatBindRoute: typeof AuthedSettingsWechatBindRoute
   AuthedSystemMembersRoute: typeof AuthedSystemMembersRoute
   AuthedSystemMenusRoute: typeof AuthedSystemMenusRoute
+  AuthedWarehousesIdRoute: typeof AuthedWarehousesIdRouteWithChildren
+  AuthedWarehousesNewRoute: typeof AuthedWarehousesNewRoute
   AuthedNoticesIndexRoute: typeof AuthedNoticesIndexRoute
   AuthedSettingsIndexRoute: typeof AuthedSettingsIndexRoute
+  AuthedWarehousesIndexRoute: typeof AuthedWarehousesIndexRoute
   AuthedSystemExamsIndexRoute: typeof AuthedSystemExamsIndexRoute
   AuthedSystemRolesIndexRoute: typeof AuthedSystemRolesIndexRoute
 }
@@ -321,8 +430,11 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSettingsWechatBindRoute: AuthedSettingsWechatBindRoute,
   AuthedSystemMembersRoute: AuthedSystemMembersRoute,
   AuthedSystemMenusRoute: AuthedSystemMenusRoute,
+  AuthedWarehousesIdRoute: AuthedWarehousesIdRouteWithChildren,
+  AuthedWarehousesNewRoute: AuthedWarehousesNewRoute,
   AuthedNoticesIndexRoute: AuthedNoticesIndexRoute,
   AuthedSettingsIndexRoute: AuthedSettingsIndexRoute,
+  AuthedWarehousesIndexRoute: AuthedWarehousesIndexRoute,
   AuthedSystemExamsIndexRoute: AuthedSystemExamsIndexRoute,
   AuthedSystemRolesIndexRoute: AuthedSystemRolesIndexRoute,
 }

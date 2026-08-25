@@ -1,0 +1,66 @@
+{
+  "title": "Warehouses",
+  "description": "Maintain warehouse master data: code, name, address, and status",
+  "action": {
+    "create": "New Warehouse",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back to list",
+    "more": "More",
+    "reset": "Reset"
+  },
+  "field": {
+    "code": "Code",
+    "name": "Name",
+    "address": "Address",
+    "contactName": "Contact",
+    "contactPhone": "Phone",
+    "status": "Status",
+    "remark": "Remark",
+    "createdBy": "Created By",
+    "createdAt": "Created At",
+    "updatedAt": "Updated At"
+  },
+  "status": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "filter": {
+    "searchPlaceholder": "Search code or name",
+    "allStatus": "All statuses"
+  },
+  "empty": "No warehouses",
+  "pagination": {
+    "info": "{{total}} total · Page {{page}}/{{pages}}",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "form": {
+    "createTitle": "New Warehouse",
+    "editTitle": "Edit Warehouse",
+    "createDesc": "Fill in warehouse details. The code can be changed later but must stay unique.",
+    "editDesc": "Update warehouse details and save",
+    "required": "Required"
+  },
+  "detail": {
+    "title": "Warehouse Detail",
+    "notFound": "Warehouse not found or no access",
+    "loadFailed": "Failed to load warehouse detail"
+  },
+  "confirm": {
+    "delete": "Delete warehouse \"{{name}}\"? This cannot be undone."
+  },
+  "message": {
+    "created": "Warehouse created",
+    "updated": "Warehouse updated",
+    "deleted": "Warehouse deleted",
+    "actionFailed": "Action failed, please retry"
+  },
+  "validation": {
+    "code": "Code is required and may only contain letters, numbers, underscores, and hyphens",
+    "name": "Name must be at least 1 character"
+  }
+}

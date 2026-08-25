@@ -6,6 +6,7 @@ import {
   Link as LinkIcon,
   Settings,
   Users,
+  Warehouse,
 } from 'lucide-react';
 import type { ElementType } from 'react';
 
@@ -19,6 +20,7 @@ const ICON_MAP: Record<string, ElementType> = {
   folder: Folder,
   'file-text': FileText,
   'layout-grid': LayoutGrid,
+  warehouse: Warehouse,
 };
 
 const FALLBACK_ICON: ElementType = FileText;

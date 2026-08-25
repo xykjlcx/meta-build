@@ -527,6 +527,37 @@ const examStore: Array<Record<string, unknown>> = [
   },
 ];
 let nextExamId = 300;
+const warehouseStore: Array<Record<string, unknown>> = [
+  {
+    id: 301,
+    code: 'WH-EAST',
+    name: '华东仓',
+    address: '上海市浦东新区',
+    contactName: '张三',
+    contactPhone: '13800000001',
+    status: 1,
+    remark: '主仓',
+    createdByName: '管理员',
+    createdAt: '2026-04-15T10:00:00+08:00',
+    updatedAt: '2026-04-15T10:00:00+08:00',
+    version: 0,
+  },
+  {
+    id: 302,
+    code: 'WH-NORTH',
+    name: '华北仓',
+    address: '北京市大兴区',
+    contactName: null,
+    contactPhone: null,
+    status: 0,
+    remark: null,
+    createdByName: '管理员',
+    createdAt: '2026-04-16T09:00:00+08:00',
+    updatedAt: '2026-04-16T09:00:00+08:00',
+    version: 0,
+  },
+];
+let nextWarehouseId = 400;
 let wechatBindings = [
   {
     id: 1,
@@ -556,6 +587,39 @@ function resetMockState() {
   nextRoleId = 1000;
   nextUserId = 1000;
   nextMenuId = 1000;
+  warehouseStore.splice(
+    0,
+    warehouseStore.length,
+    {
+      id: 301,
+      code: 'WH-EAST',
+      name: '华东仓',
+      address: '上海市浦东新区',
+      contactName: '张三',
+      contactPhone: '13800000001',
+      status: 1,
+      remark: '主仓',
+      createdByName: '管理员',
+      createdAt: '2026-04-15T10:00:00+08:00',
+      updatedAt: '2026-04-15T10:00:00+08:00',
+      version: 0,
+    },
+    {
+      id: 302,
+      code: 'WH-NORTH',
+      name: '华北仓',
+      address: '北京市大兴区',
+      contactName: null,
+      contactPhone: null,
+      status: 0,
+      remark: null,
+      createdByName: '管理员',
+      createdAt: '2026-04-16T09:00:00+08:00',
+      updatedAt: '2026-04-16T09:00:00+08:00',
+      version: 0,
+    },
+  );
+  nextWarehouseId = 400;
 }
 
 function cloneNotice(notice: NoticeRecord) {
@@ -918,6 +982,29 @@ function createInitialMenuTree(): MenuRecord[] {
           menuType: 'MENU' as const,
           icon: 'send',
           sortOrder: 3,
+          visible: true,
+          children: [],
+        },
+      ],
+    },
+    {
+      id: 200,
+      parentId: null,
+      name: '仓库管理',
+      permissionCode: null,
+      menuType: 'DIRECTORY' as const,
+      icon: 'warehouse',
+      sortOrder: 3,
+      visible: true,
+      children: [
+        {
+          id: 201,
+          parentId: 200,
+          name: '仓库列表',
+          permissionCode: 'warehouse:warehouse:list',
+          menuType: 'MENU' as const,
+          icon: 'warehouse',
+          sortOrder: 1,
           visible: true,
           children: [],
         },
@@ -1369,6 +1456,113 @@ export const handlers = [
       return problemJson(404, 'Not Found', '试卷不存在');
     }
     examStore.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  // ── 仓库管理 ──
+  http.get('/api/v1/warehouses', ({ request }) => {
+    const url = new URL(request.url);
+    const page = parsePositiveInteger(url.searchParams.get('page'), 1);
+    const size = parsePositiveInteger(url.searchParams.get('size'), 20);
+    const keyword = url.searchParams.get('keyword')?.trim().toLowerCase() ?? '';
+    const status = url.searchParams.get('status');
+    const filtered = warehouseStore.filter((item) => {
+      const matchesKeyword =
+        keyword.length === 0 ||
+        String(item.code ?? '')
+          .toLowerCase()
+          .includes(keyword) ||
+        String(item.name ?? '')
+          .toLowerCase()
+          .includes(keyword);
+      const matchesStatus = status == null || status === '' || Number(item.status) === Number(status);
+      return matchesKeyword && matchesStatus;
+    });
+    return HttpResponse.json(paginate(filtered, page, size));
+  }),
+
+  http.get('/api/v1/warehouses/:id', ({ params }) => {
+    const warehouse = warehouseStore.find((item) => item.id === Number(params.id));
+    if (!warehouse) {
+      return problemJson(404, 'Not Found', '仓库不存在');
+    }
+    return HttpResponse.json(warehouse);
+  }),
+
+  http.post('/api/v1/warehouses', async ({ request }) => {
+    const body = (await request.json()) as {
+      code?: string;
+      name?: string;
+      address?: string;
+      contactName?: string;
+      contactPhone?: string;
+      remark?: string;
+    };
+    const code = body.code?.trim();
+    const name = body.name?.trim();
+    if (!code || !name) {
+      return problemJson(400, 'Bad Request', '仓库编码和名称不能为空');
+    }
+    if (warehouseStore.some((item) => item.code === code)) {
+      return problemJson(409, 'Conflict', `仓库编码已存在: ${code}`);
+    }
+    const warehouse: Record<string, unknown> = {
+      id: nextWarehouseId++,
+      code,
+      name,
+      address: body.address?.trim() || null,
+      contactName: body.contactName?.trim() || null,
+      contactPhone: body.contactPhone?.trim() || null,
+      status: 1,
+      remark: body.remark?.trim() || null,
+      createdByName: '管理员',
+      createdAt: MOCK_TIMESTAMP,
+      updatedAt: MOCK_TIMESTAMP,
+      version: 0,
+    };
+    warehouseStore.unshift(warehouse);
+    return HttpResponse.json(warehouse, { status: 201 });
+  }),
+
+  http.put('/api/v1/warehouses/:id', async ({ params, request }) => {
+    const warehouse = warehouseStore.find((item) => item.id === Number(params.id));
+    if (!warehouse) {
+      return problemJson(404, 'Not Found', '仓库不存在');
+    }
+    const body = (await request.json()) as {
+      code?: string;
+      name?: string;
+      address?: string;
+      contactName?: string;
+      contactPhone?: string;
+      remark?: string;
+      status?: number;
+      version?: number;
+    };
+    const nextCode = body.code?.trim() ?? String(warehouse.code);
+    if (warehouseStore.some((item) => item.id !== warehouse.id && item.code === nextCode)) {
+      return problemJson(409, 'Conflict', `仓库编码已存在: ${nextCode}`);
+    }
+    Object.assign(warehouse, {
+      code: nextCode,
+      name: body.name?.trim() ?? warehouse.name,
+      address: body.address?.trim() || null,
+      contactName: body.contactName?.trim() || null,
+      contactPhone: body.contactPhone?.trim() || null,
+      remark: body.remark?.trim() || null,
+      status: body.status ?? warehouse.status,
+      version: (warehouse.version as number) + 1,
+      updatedAt: MOCK_TIMESTAMP,
+    });
+    return HttpResponse.json(warehouse);
+  }),
+
+  http.delete('/api/v1/warehouses/:id', ({ params }) => {
+    const idx = warehouseStore.findIndex((item) => item.id === Number(params.id));
+    if (idx === -1) {
+      return problemJson(404, 'Not Found', '仓库不存在');
+    }
+    warehouseStore.splice(idx, 1);
     return new HttpResponse(null, { status: 204 });
   }),
 

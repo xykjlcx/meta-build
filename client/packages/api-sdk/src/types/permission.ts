@@ -70,7 +70,13 @@ export type AppPermission =
   | 'exam:exam:detail'
   | 'exam:exam:create'
   | 'exam:exam:update'
-  | 'exam:exam:delete';
+  | 'exam:exam:delete'
+  // warehouse
+  | 'warehouse:warehouse:list'
+  | 'warehouse:warehouse:detail'
+  | 'warehouse:warehouse:create'
+  | 'warehouse:warehouse:update'
+  | 'warehouse:warehouse:delete';
 
 export const ALL_APP_PERMISSIONS: readonly AppPermission[] = [
   // iam:user
@@ -141,4 +147,10 @@ export const ALL_APP_PERMISSIONS: readonly AppPermission[] = [
   'exam:exam:create',
   'exam:exam:update',
   'exam:exam:delete',
+  // warehouse
+  'warehouse:warehouse:list',
+  'warehouse:warehouse:detail',
+  'warehouse:warehouse:create',
+  'warehouse:warehouse:update',
+  'warehouse:warehouse:delete',
 ] as const;
