@@ -148,6 +148,20 @@ export {
   usePutExamById,
 } from './generated/endpoints/试卷管理/试卷管理';
 export {
+  deleteWarehousById as deleteWarehouseById,
+  getGetWarehousByIdQueryKey as getGetWarehouseByIdQueryKey,
+  getGetWarehousQueryKey as getGetWarehouseQueryKey,
+  getWarehous as getWarehouse,
+  getWarehousById as getWarehouseById,
+  postWarehous as postWarehouse,
+  putWarehousById as putWarehouseById,
+  useDeleteWarehousById as useDeleteWarehouseById,
+  useGetWarehous as useGetWarehouse,
+  useGetWarehousById as useGetWarehouseById,
+  usePostWarehous as usePostWarehouse,
+  usePutWarehousById as usePutWarehouseById,
+} from './generated/endpoints/仓库管理/仓库管理';
+export {
   getGetAuthMeQueryKey,
   useGetAuthMe,
 } from './generated/endpoints/auth-controller/auth-controller';
@@ -159,6 +173,11 @@ export type {
   ExamVo,
   GetExamParams,
   GetRoleParams,
+  GetWarehousParams,
+  WarehouseCreateCmd,
+  WarehouseDetailVo,
+  WarehouseUpdateCmd,
+  WarehouseVo,
   GetUserParams,
   MenuCreateCmd,
   RoleCreateCmd,

@@ -1,4 +1,14 @@
-import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } from '@mb/ui-primitives';
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@mb/ui-primitives';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isWarehouseCodeValid, WAREHOUSE_STATUS } from '../constants';

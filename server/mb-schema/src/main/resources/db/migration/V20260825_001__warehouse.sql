@@ -39,15 +39,24 @@ COMMENT ON COLUMN biz_warehouse.created_at IS '创建时间';
 COMMENT ON COLUMN biz_warehouse.updated_by IS '最后修改人 ID';
 COMMENT ON COLUMN biz_warehouse.updated_at IS '最后修改时间';
 
--- 菜单：顶级「仓库管理」，超管可见（isAdmin 返回全量菜单）
+-- 菜单：顶级目录「仓库管理」+ 子菜单「仓库列表」
+-- 壳层 HeaderTab 只切模块，侧栏靠子菜单跳转（与「系统管理 / 试卷管理」同一模式）
 INSERT INTO mb_iam_menu (
     id, tenant_id, parent_id, name, permission_code, menu_type, icon, sort_order, visible,
     created_by, created_at, updated_by, updated_at, version
 ) VALUES (
-    200, 0, NULL, '仓库管理', 'warehouse:warehouse:list', 'MENU', 'warehouse', 3, true,
+    200, 0, NULL, '仓库管理', NULL, 'DIRECTORY', 'warehouse', 3, true,
+    0, CURRENT_TIMESTAMP, 0, CURRENT_TIMESTAMP, 0
+) ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO mb_iam_menu (
+    id, tenant_id, parent_id, name, permission_code, menu_type, icon, sort_order, visible,
+    created_by, created_at, updated_by, updated_at, version
+) VALUES (
+    201, 0, 200, '仓库列表', 'warehouse:warehouse:list', 'MENU', 'warehouse', 1, true,
     0, CURRENT_TIMESTAMP, 0, CURRENT_TIMESTAMP, 0
 ) ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO mb_iam_role_menu (role_id, menu_id)
-VALUES (1, 200)
+VALUES (1, 200), (1, 201)
 ON CONFLICT (role_id, menu_id) DO NOTHING;

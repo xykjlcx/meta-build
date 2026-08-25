@@ -991,12 +991,24 @@ function createInitialMenuTree(): MenuRecord[] {
       id: 200,
       parentId: null,
       name: '仓库管理',
-      permissionCode: 'warehouse:warehouse:list',
-      menuType: 'MENU' as const,
+      permissionCode: null,
+      menuType: 'DIRECTORY' as const,
       icon: 'warehouse',
       sortOrder: 3,
       visible: true,
-      children: [],
+      children: [
+        {
+          id: 201,
+          parentId: 200,
+          name: '仓库列表',
+          permissionCode: 'warehouse:warehouse:list',
+          menuType: 'MENU' as const,
+          icon: 'warehouse',
+          sortOrder: 1,
+          visible: true,
+          children: [],
+        },
+      ],
     },
   ];
 }
